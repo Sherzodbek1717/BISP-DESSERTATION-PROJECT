@@ -1,4 +1,4 @@
-# Sean AI
+# Sean AI – BISP Dissertation Project
 
 Web-based smart dispatch platform for small US carriers (1–5 trucks) and remote
 dispatch teams. BIS Project, WIUT, student 00013457.
@@ -46,15 +46,15 @@ If `python` is not found, try `py --version` and use `py` wherever these steps s
 **With Git:**
 
 ```bat
-git clone -b claude/cool-goldberg-czu1lr https://github.com/Sherzodbek1717/WIUT.git
-cd WIUT\smart-dispatch
+git clone https://github.com/Sherzodbek1717/BISP-Dissertation-Project.git
+cd BISP-Dissertation-Project
 ```
 
 **Without Git** (if you get *'git' is not recognized*):
 
-1. Download the [project zip](https://github.com/Sherzodbek1717/WIUT/archive/refs/heads/claude/cool-goldberg-czu1lr.zip).
+1. On https://github.com/Sherzodbek1717/BISP-Dissertation-Project click **Code → Download ZIP** (log in to GitHub first while the repository is private).
 2. Right-click the zip, choose **Extract All**.
-3. In Command Prompt, type `cd ` (with a space), drag the **smart-dispatch** folder into the window, and press Enter.
+3. In Command Prompt, type `cd ` (with a space), drag the extracted **BISP-Dissertation-Project-main** folder into the window, and press Enter.
 
 ### Step 3: Install and start
 
@@ -96,7 +96,7 @@ Keep the Command Prompt window open while you use the app. Closing it (or pressi
 You only install once. To start the app again:
 
 ```bat
-cd WIUT\smart-dispatch
+cd BISP-Dissertation-Project
 .venv\Scripts\activate
 python manage.py runserver
 ```
