@@ -28,8 +28,10 @@ def _require(condition):
 
 def _remember(user, kind, form):
     query = urlencode({k: v for k, v in form.data.items() if v and k != "page"})
+    if len(query) > 500:  # the column's limit; such a search is not worth keeping
+        return
     RecentSearch.objects.update_or_create(
-        user=user, kind=kind, query=query, defaults={"label": query_label(form.cleaned_data)}
+        user=user, kind=kind, query=query, defaults={"label": query_label(form.cleaned_data)[:200]}
     )
     stale = RecentSearch.objects.filter(user=user, kind=kind).values_list("pk", flat=True)[RECENT_LIMIT:]
     RecentSearch.objects.filter(pk__in=list(stale)).delete()

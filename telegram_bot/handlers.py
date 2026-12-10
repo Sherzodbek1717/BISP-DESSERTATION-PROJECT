@@ -16,6 +16,7 @@ from html import escape
 from django.core.files.base import ContentFile
 from django.db import IntegrityError
 from django.utils import timezone
+from django.utils.text import get_valid_filename
 
 from dispatch.models import Driver, Load, ProofOfDelivery
 from dispatch.services import DispatchError, change_status
@@ -173,7 +174,10 @@ def _save_pod(driver, message, client):
     else:
         document = message["document"]
         file_id = document["file_id"]
-        name = document.get("file_name") or f"pod_{load.pk}.bin"
+        # The name comes from the driver's phone: keep only the file name itself, made safe for storage.
+        sent_name = (document.get("file_name") or "").replace("\\", "/").rsplit("/", 1)[-1]
+        name = get_valid_filename(sent_name) if sent_name.strip(". ") else ""
+        name = name or f"pod_{load.pk}.bin"
 
     try:
         content = client.download_file(file_id)

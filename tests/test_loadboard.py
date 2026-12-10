@@ -137,6 +137,12 @@ class WebTests(TestCase):
         self.assertEqual(RecentSearch.objects.get(user=self.dispatcher).label, "Dallas, TX → Anywhere")
         self.assertContains(self.client.get(reverse("load_search")), "Recent searches")
 
+    def test_very_long_search_is_not_saved(self):
+        self.client.force_login(self.dispatcher)
+        response = self.client.get(reverse("load_search"), {"origin": "Dallas, TX", "junk": "x" * 600})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(RecentSearch.objects.exists())
+
     def test_unknown_city_shows_error(self):
         self.client.force_login(self.dispatcher)
         response = self.client.get(reverse("load_search"), {"origin": "Nowhere"})

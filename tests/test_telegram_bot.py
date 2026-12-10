@@ -141,6 +141,14 @@ class PodTests(BotTestCase):
         handle_update(message(document={"file_id": "d1", "file_name": "pod.pdf"}), self.client_bot)
         self.assertEqual(self.load.pods.get().original_name, "pod.pdf")
 
+    def test_unsafe_document_names_are_cleaned(self):
+        for sent, expected in (("../../evil.pdf", "evil.pdf"), ("..\\..\\win.pdf", "win.pdf"), ("..", f"pod_{self.load.pk}.bin")):
+            handle_update(message(document={"file_id": "d", "file_name": sent}), self.client_bot)
+            pod = self.load.pods.order_by("-pk").first()
+            self.assertEqual(pod.original_name, expected)
+            self.assertNotIn("..", pod.file.name)
+            self.assertIn("POD received", self.client_bot.last["text"])
+
     def test_download_failure_is_reported(self):
         self.client_bot.file_bytes = None
         with self.assertLogs("telegram_bot.handlers", "ERROR"):
