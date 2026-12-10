@@ -22,6 +22,24 @@ Telegram bot for drivers), and managers get an **analytics dashboard**.
 
 ![Search Loads](docs/screenshots/search-loads.png)
 
+## Easiest way on Windows (double-click)
+
+1. Install **Python 3.13 or newer** from python.org and tick **"Add python.exe to PATH"**.
+2. Download this project (**Code → Download ZIP**) and extract it.
+3. In the extracted folder, double-click **`setup.bat`** (first time only, 1–3 minutes).
+4. Double-click **`start.bat`**. The website opens in your browser at http://127.0.0.1:8000.
+   Keep the black window open while you use it; close it to stop.
+
+| File | What it does |
+|---|---|
+| `setup.bat` | Creates the environment, installs packages, prepares the database, adds demo data (only the first time; your data is kept on later runs) |
+| `start.bat` | Starts the website and opens the browser |
+| `refresh-loads.bat` | Replaces the demo load board with fresh loads dated from today (do this before a demo) |
+| `start-telegram-bot.bat` | Asks for your bot token and username, then runs the driver bot |
+
+If Windows shows "Windows protected your PC", click **More info → Run anyway** (the files are plain text
+scripts you can open in Notepad to check).
+
 ## How to run it on Windows (step by step)
 
 You need **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/).
