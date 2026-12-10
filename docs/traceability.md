@@ -14,7 +14,7 @@ Status: **Met**, **Partly met** or **Student task** (work the student must do; t
 | Develop the decision and profitability engine | Met | FR6 below; `engine/core.py`; TC-06, TC-11–TC-23 |
 | Develop the analytics dashboard (best lanes, best brokers, empty-mile %, weekly profit) | Met | FR8; `analytics/`; TC-08 |
 | Plan and track with a Gantt chart | Student task | Keep the Gantt chart updated with the supervisor; Git history (`git log`) shows real progress dates |
-| Black-box testing and evaluation against objectives | Met (testing) / Student task (evaluation write-up) | [testing.md](testing.md), [test-results.md](test-results.md): 87 automated tests passing; manual checks M-01–M-05 |
+| Black-box testing and evaluation against objectives | Met (testing) / Student task (evaluation write-up) | [testing.md](testing.md), [test-results.md](test-results.md): 94 automated tests passing; manual checks M-01–M-05 |
 
 ## Scope items
 
