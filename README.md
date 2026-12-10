@@ -149,7 +149,7 @@ python manage.py test tests
 
 Distances (DH-O, DH-D, trip miles) are estimated from city coordinates: straight-line miles × 1.17,
 a typical road-to-straight-line ratio. A routing API would give exact road miles. The city list covers
-about 150 US freight markets (`loadboard/geo.py`).
+136 US freight markets (`loadboard/geo.py`).
 
 The load board is the platform's own marketplace. Pulling loads from DAT or Truckstop needs
 their paid partner APIs, which the PID puts out of scope.
