@@ -1,7 +1,9 @@
 """Tests for scripts/analyse_survey.py on a tiny synthetic export (not real survey data)."""
 
+import contextlib
 import csv
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -42,7 +44,8 @@ class AnalyseSurveyTests(SimpleTestCase):
             writer = csv.writer(handle)
             writer.writerow(HEADER)
             writer.writerows(ROWS)
-        code = module.main([str(folder / "export.csv"), "--out", str(folder / "out")])
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = module.main([str(folder / "export.csv"), "--out", str(folder / "out")])
         return code, (folder / "out")
 
     def test_counts_only_valid_responses(self):
