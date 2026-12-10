@@ -128,6 +128,31 @@ python manage.py test tests
 | [docs/deployment.md](docs/deployment.md) | Putting the site online (PythonAnywhere) |
 | `docs/diagrams/*.png` | Diagrams ready to paste into Word |
 
+## Evaluation tools (report Chapters 4 and 8)
+
+**Engine validation.** Compare Sean AI with real dispatcher decisions. Fill in a spreadsheet of real,
+anonymised load offers (columns `rate`, `loaded_miles`, `deadhead_miles`, `dispatcher_decision`, and
+optionally `pickup`, `delivery`, `origin`, `destination`, `reason`), save it as CSV, then:
+
+```bat
+python manage.py validate_engine loads.csv --out results.csv
+```
+
+It prints the agreement rate with a 95% confidence interval, Cohen's kappa, a confusion matrix
+(dispatcher vs engine), and every disagreement with the dispatcher's reason. Add
+`--cost-per-mile 2.10` to test another benchmark.
+
+**Survey analysis.** Download the Google Forms responses as CSV, then:
+
+```bat
+pip install -r requirements-analysis.txt
+python scripts/analyse_survey.py responses.csv
+```
+
+It keeps only valid responses (consent given, works with US loads) and writes `survey_results/summary.md`
+(counts, percentages, feature scores, small vs larger fleets), a chart per question, and `quotes.md`
+with all free-text answers. Every number comes from the file.
+
 ## Load board
 
 **Search Loads** (dispatchers)
@@ -227,7 +252,7 @@ To rename the app, set `APP_NAME` (for example `set APP_NAME=Shawn AI`).
 | Reports: loads by status, loads per driver, total miles for a selected week | `/reports/` |
 | REST API layer | [docs/api.md](docs/api.md): `/api/evaluate/`, `/api/loadboard/search/`, `/api/loads/` |
 | Telegram bot: driver status updates and POD collection | `telegram_bot/` |
-| Black-box testing | `tests/` (87 tests), [docs/testing.md](docs/testing.md) |
+| Black-box testing | `tests/` (94 tests), [docs/testing.md](docs/testing.md) |
 | Anonymised test data | `python manage.py seed_demo` |
 
 ## Telegram bot for drivers
