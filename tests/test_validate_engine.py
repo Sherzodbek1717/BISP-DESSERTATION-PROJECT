@@ -36,7 +36,7 @@ class ValidateEngineTests(TestCase):
         out, err, _ = self.run_command()
         self.assertIn("Loads compared: 3 (1 skipped)", out)
         self.assertIn("Agreement: 2/3 = 66.7%", out)
-        self.assertIn("row 4: Houston, TX → Chicago, IL – dispatcher accept, engine reject", out)
+        self.assertIn("row 4: Houston, TX -> Chicago, IL: dispatcher accept, engine reject", out)
         self.assertIn("dispatcher's reason: regular broker", out)
         self.assertIn("Skipped row 5: rate is not a number: 'abc'", err)
 

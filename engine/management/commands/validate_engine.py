@@ -1,5 +1,7 @@
 """Compare the decision engine with real dispatcher decisions (report Section 8.2).
 
+Console output is plain ASCII so it also works when redirected to a file on Windows.
+
 Usage (from the project folder, virtual environment active):
     python manage.py validate_engine loads.csv
     python manage.py validate_engine loads.csv --cost-per-mile 2.10 --out results.csv
@@ -151,7 +153,7 @@ class Command(BaseCommand):
         w(f"Engine settings: cost ${settings.cost_per_mile}/mi, target profit ${settings.target_profit_per_mile}/mi, "
           f"band {settings.negotiate_band_pct}%")
         w(f"Loads compared: {n}" + (f" ({len(skipped)} skipped)" if skipped else ""))
-        w(f"Agreement: {agree}/{n} = {agree / n:.1%} (95% CI {low:.1%}–{high:.1%})")
+        w(f"Agreement: {agree}/{n} = {agree / n:.1%} (95% CI {low:.1%} to {high:.1%})")
         w(f"Cohen's kappa: {kappa:.2f}" if kappa is not None else "Cohen's kappa: not defined (one class only)")
         w("")
         w("Confusion matrix (rows = dispatcher, columns = engine):")
@@ -163,8 +165,8 @@ class Command(BaseCommand):
         if disagreements:
             w(f"Disagreements ({len(disagreements)}), to discuss in the report:")
             for r in disagreements:
-                where = f"{r.get('origin', '')} → {r.get('destination', '')}".strip(" →")
-                w(f"  row {r['line']}: {where or 'load'} – dispatcher {r['dispatcher']}, engine {r['engine']}"
+                where = f"{r.get('origin', '')} -> {r.get('destination', '')}".strip(" ->")
+                w(f"  row {r['line']}: {where or 'load'}: dispatcher {r['dispatcher']}, engine {r['engine']}"
                   f" (real ${r['real_rate_per_mile']}/mi, HOS {r['hos']})"
                   + (f"; dispatcher's reason: {r['reason']}" if r.get("reason") else ""))
         for line, why in skipped:
