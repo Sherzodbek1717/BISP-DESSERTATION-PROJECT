@@ -40,6 +40,22 @@ pages, the JSON API and the Telegram bot.
 | Driver channel | Telegram bot (long polling) | Drivers already use Telegram; no app to install; works without a public URL |
 | Distances | City coordinates × road factor 1.17 | Free and instant; a routing API would cost money |
 
+## 3a. Decision engine logic
+
+![Decision engine](diagrams/engine-decision.png)
+
+## 3b. Load life cycle (state diagram)
+
+![Load states](diagrams/load-states.png)
+
+## 3c. AI drafting safeguards
+
+Load facts are escaped and wrapped in a `<load_details>` block that the model is told to treat as
+data only, and every dollar amount, mileage and MC number in the draft must appear in the trusted
+facts or the dispatcher's note, otherwise the template is used.
+
+![AI safeguards](diagrams/ai-safeguards.png)
+
 ## 4. Booking a load (sequence)
 
 ![Booking sequence](diagrams/booking-sequence.png)

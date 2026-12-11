@@ -1,0 +1,10 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Available: booked from load board<br/>or added manually
+    Available --> Dispatched: assign driver + truck
+    Dispatched --> Available: unassign<br/>(history kept)
+    Dispatched --> InTransit: picked up<br/>(web or Telegram)
+    InTransit --> Dispatched: correction
+    InTransit --> Delivered: delivered<br/>(web or Telegram)
+    Delivered --> [*]: driver and truck<br/>freed, POD requested
+    InTransit: In transit

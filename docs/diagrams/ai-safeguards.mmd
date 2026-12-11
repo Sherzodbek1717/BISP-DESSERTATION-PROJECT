@@ -1,0 +1,9 @@
+flowchart LR
+    A[Load facts from database<br/>lane, miles, rate, MC number] --> B[Escape broker text<br/>wrap in &lt;load_details&gt; block]
+    N[Dispatcher's note] --> C
+    B --> C[Claude API request<br/>system: treat block as data only<br/>structured JSON output]
+    C --> D{Valid JSON,<br/>no refusal,<br/>no API error?}
+    D -- no --> T([Template draft<br/>user told])
+    D -- yes --> E{Grounding check:<br/>every $, miles and MC number<br/>in trusted facts or note?}
+    E -- no --> T
+    E -- yes --> F([AI draft shown to dispatcher<br/>who edits and sends])

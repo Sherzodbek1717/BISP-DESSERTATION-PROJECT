@@ -216,9 +216,13 @@ def evaluate(offer, settings):
     elif rate >= lowest_worth_countering:
         recommendation = NEGOTIATE
         counter = target_rate
+        # Say how far short the rate is in dollars: near the target, the rounded rates per
+        # mile can look equal ("$2.50/mi is below the $2.50/mi target").
+        short = settings.target_rate_per_mile * total - rate
+        short_text = f"${short:,.0f}" if short >= 1 else f"${short:,.2f}"
         reasons.append(
             f"Real rate ${real_rpm:.2f}/mi is below the ${settings.target_rate_per_mile:.2f}/mi "
-            f"target but close enough to counter at ${counter:,.0f}."
+            f"target ({short_text} short) but close enough to counter at ${counter:,.0f}."
         )
     else:
         recommendation = REJECT

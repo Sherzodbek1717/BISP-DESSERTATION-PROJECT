@@ -44,6 +44,8 @@ negotiation band 15%, average speed 50 mph, 4 h loading/unloading.
 | TC-21 | Not enough 70-hour cycle hours | 10 h left, needs 24 h | **Reject** | Pass |
 | TC-22 | No dates given | No pickup/delivery | HOS "unknown" + warning | Pass |
 | TC-23 | Invalid input | 0 loaded miles | Error, no result | Pass |
+| TC-42 | Boundaries of target and band | $2,500 / $2,499.99 / $2,125 / $2,124.99 for 1,000 mi | Accept / Negotiate / Negotiate / Reject | Pass |
+| TC-43 | Reason just below target | $2,499 and $2,499.99 for 1,000 mi | Reason says "$1 short" and "$0.01 short" (both round to $2.50/mi) | Pass |
 
 ## 3. Load board and AI Co-Pilot (selected)
 
@@ -74,6 +76,19 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-39 | Another Telegram chat presses a driver's status button | Refused, load unchanged | Pass |
 | TC-40 | POD files opened without login | Redirect to login | Pass |
 | TC-41 | Deployment check (`DJANGO_DEBUG=0 python manage.py check --deploy`) | No issues (HTTPS-only cookies, HSTS, SSL redirect) | Pass (run manually) |
+
+## 4a. Load status transitions (state transition testing)
+
+Automated in `tests/test_dispatch.py` and `tests/test_telegram_bot.py`. Allowed changes are in
+`ALLOWED_TRANSITIONS` (`dispatch/services.py`); see `docs/diagrams/load-states.png`.
+
+| ID | Transition | Expected | Result |
+|---|---|---|---|
+| TC-44 | Available → Dispatched (assign) | Dispatched; driver On load, truck In use | Pass |
+| TC-45 | Dispatched → Available (unassign) | Available; driver and truck freed; assignment kept as history | Pass |
+| TC-46 | Dispatched → In transit → Delivered | Delivered; driver and truck freed | Pass |
+| TC-47 | In transit → Dispatched (correction) | Dispatched; driver still On load | Pass |
+| TC-48 | Available → Delivered, Dispatched → Delivered, In transit → Available, any change from Delivered, unknown status | Refused with a message | Pass |
 
 ## 5. Manual checks (for the report and demo video)
 

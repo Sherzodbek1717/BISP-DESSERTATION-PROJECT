@@ -27,7 +27,7 @@ Response (shortened; real output with the default settings):
 ```json
 {"recommendation": "negotiate", "real_rate_per_mile": "2.19", "estimated_profit": "200.00",
  "counter_offer": "2625", "hos": {"status": "feasible", "required_transit_hours": 35.0},
- "reasons": ["Real rate $2.19/mi is below the $2.50/mi target but close enough to counter at $2,625."],
+ "reasons": ["Real rate $2.19/mi is below the $2.50/mi target ($325 short) but close enough to counter at $2,625."],
  "warnings": []}
 ```
 

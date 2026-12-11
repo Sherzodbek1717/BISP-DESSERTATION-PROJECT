@@ -64,6 +64,38 @@ class WorkflowTests(Fixtures):
         with self.assertRaises(DispatchError):
             change_status(self.load, Load.Status.DELIVERED)
 
+    def test_unassign_returns_load_to_available_and_frees_resources(self):
+        assign_load(self.load, self.driver, self.truck)
+        change_status(self.load, Load.Status.AVAILABLE)
+        self.load.refresh_from_db(); self.driver.refresh_from_db(); self.truck.refresh_from_db()
+        self.assertEqual(self.load.status, Load.Status.AVAILABLE)
+        self.assertEqual(self.driver.status, Driver.Status.AVAILABLE)
+        self.assertEqual(self.truck.status, Truck.Status.AVAILABLE)
+        self.assertFalse(self.load.assignments.filter(active=True).exists())
+        self.assertEqual(self.load.assignments.count(), 1)  # history kept
+
+    def test_in_transit_can_be_corrected_back_to_dispatched(self):
+        assign_load(self.load, self.driver, self.truck)
+        change_status(self.load, Load.Status.IN_TRANSIT)
+        change_status(self.load, Load.Status.DISPATCHED)
+        self.load.refresh_from_db(); self.driver.refresh_from_db()
+        self.assertEqual(self.load.status, Load.Status.DISPATCHED)
+        self.assertEqual(self.driver.status, Driver.Status.ON_LOAD)
+
+    def test_invalid_transitions_are_refused(self):
+        assign_load(self.load, self.driver, self.truck)
+        with self.assertRaises(DispatchError):
+            change_status(self.load, Load.Status.DELIVERED)  # Dispatched -> Delivered skips a stage
+        change_status(self.load, Load.Status.IN_TRANSIT)
+        with self.assertRaises(DispatchError):
+            change_status(self.load, Load.Status.AVAILABLE)  # In transit -> Available
+        change_status(self.load, Load.Status.DELIVERED)
+        for status in (Load.Status.AVAILABLE, Load.Status.DISPATCHED, Load.Status.IN_TRANSIT):
+            with self.assertRaises(DispatchError):
+                change_status(self.load, status)  # Delivered is final
+        with self.assertRaises(DispatchError):
+            change_status(self.load, "lost")  # unknown status
+
     def test_reassign_releases_previous_driver(self):
         assign_load(self.load, self.driver, self.truck)
         driver2 = Driver.objects.create(first_name="Second", last_name="Driver", phone="2")

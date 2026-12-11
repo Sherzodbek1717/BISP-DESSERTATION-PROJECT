@@ -280,7 +280,7 @@ To rename the app, set `APP_NAME` (for example `set APP_NAME=Shawn AI`).
 | Reports: loads by status, loads per driver, total miles for a selected week | `/reports/` |
 | REST API layer | [docs/api.md](docs/api.md): `/api/evaluate/`, `/api/loadboard/search/`, `/api/loads/` |
 | Telegram bot: driver status updates and POD collection | `telegram_bot/` |
-| Black-box testing | `tests/` (106 tests), [docs/testing.md](docs/testing.md) |
+| Black-box testing | `tests/` (111 tests), [docs/testing.md](docs/testing.md) |
 | Anonymised test data | `python manage.py seed_demo` |
 
 ## Telegram bot for drivers

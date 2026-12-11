@@ -1,0 +1,12 @@
+flowchart LR
+    A([Load offer: rate, loaded miles,<br/>deadhead miles, pickup and delivery]) --> B[Total miles = loaded + deadhead<br/>Real rate/mi = rate ÷ total miles]
+    B --> C[Cost = total miles × cost/mi<br/>Profit = rate − cost<br/>Target = total × target rate/mi, up to next $25]
+    C --> D[Simulate legal transit:<br/>11 h driving/shift, 30-min break after 8 h,<br/>10 h off between shifts, dock time]
+    D --> E{Transit fits the window<br/>and the driver's cycle hours?}
+    E -- no --> R1([REJECT<br/>schedule not legal])
+    E -- yes or unknown --> F{Real rate/mi ≥ target?}
+    F -- yes --> A1([ACCEPT])
+    F -- no --> G{Rate within 15%<br/>of target rate?}
+    G -- yes --> N1([NEGOTIATE<br/>counter = target rate])
+    G -- no --> R2([REJECT<br/>too far below target])
+    A1 & N1 & R2 & R1 --> W[Add warnings: below break-even,<br/>deadhead over 20%, under 2 h slack]

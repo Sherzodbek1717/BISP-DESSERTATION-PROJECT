@@ -55,6 +55,21 @@ class RecommendationTests(TestCase):
         self.assertEqual(result.recommendation, core.REJECT)
         self.assertTrue(any("Below break-even" in w for w in result.warnings))
 
+    def test_boundaries_of_target_and_negotiation_band(self):
+        # Target $2,500 for 1,000 miles; the band's lower edge is 15% below it: $2,125.
+        cases = {"2500": core.ACCEPT, "2499.99": core.NEGOTIATE,
+                 "2125": core.NEGOTIATE, "2124.99": core.REJECT}
+        for rate, expected in cases.items():
+            with self.subTest(rate=rate):
+                self.assertEqual(core.evaluate(offer(rate, 1000, hours=48), SETTINGS).recommendation, expected)
+
+    def test_reason_just_below_target_shows_the_shortfall(self):
+        # Both rates round to $2.50/mi, so the reason must say how much is missing.
+        result = core.evaluate(offer("2499", 1000, hours=48), SETTINGS)
+        self.assertIn("($1 short)", result.reasons[0])
+        result = core.evaluate(offer("2499.99", 1000, hours=48), SETTINGS)
+        self.assertIn("($0.01 short)", result.reasons[0])
+
     def test_empty_miles_turn_a_good_posted_rate_into_negotiate(self):
         # $2.90 posted per loaded mile, but 300 empty miles (23%) drop it to $2.23 real.
         result = core.evaluate(offer("2900", 1000, 300, hours=48), SETTINGS)
