@@ -1,3 +1,5 @@
+%% The PNG is drawn by scripts/use_case_diagram.py as a UML use case diagram; this text version
+%% shows the same actors and use cases.
 flowchart LR
     DIS(["👤 Dispatcher"])
     BRO(["👤 Broker"])
@@ -19,8 +21,9 @@ flowchart LR
         U12(View dashboard and reports)
         U13(Manage users, engine settings)
         U14(Update status, send POD via Telegram)
+        U15(Evaluate load offer)
     end
-    DIS --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U11
+    DIS --- U1 & U15 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U11
     BRO --- U1 & U10 & U11
     MAN --- U1 & U12
     ADM --- U13 & U12
