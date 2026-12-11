@@ -5,7 +5,7 @@ interviews, to confirm the need and the required features."*
 
 This is a ready-to-use draft. Put it into Google Forms or Microsoft Forms, share it in dispatcher
 Telegram groups and with colleagues, and aim for 50+ replies so 40 complete ones remain.
-**Check WIUT's research ethics procedure before sending it** (participant information and consent,
+**Apply for research ethics review through your supervisor and wait for approval before sending it** (participant information and consent,
 no personal data you don't need, anonymous answers). Each question is tagged with the feature or
 PID claim it tests, so the results map straight onto your requirements and evaluation chapters.
 
@@ -14,10 +14,14 @@ PID claim it tests, so the results map straight onto your requirements and evalu
 ## Participant information (first page of the form)
 
 > This survey is part of a final-year Business Information Systems project at Westminster
-> International University in Tashkent. It asks about how you dispatch trucks and takes about
-> 5 minutes. It is anonymous: do not include your name, company name or MC number. Taking part is
-> voluntary and you can stop at any time. Answers are used only for this project and deleted after
-> it is marked. By continuing, you agree to take part.
+> International University in Tashkent. It asks how dispatchers find, judge, and manage loads for
+> small US carriers, and takes about 5 minutes. It is anonymous: do not include your name, company
+> name, or MC number; results are reported only as totals and anonymous quotes. There are no known
+> risks beyond your time, and no payment. Taking part is voluntary, you can stop at any time before
+> submitting, and deciding not to take part has no effect on any work or personal relationship.
+> Answers cannot be removed after submission because they are anonymous. Answers are seen only by
+> the student and the supervisor, used only for this project, and deleted after it is marked.
+> Questions or complaints: [student email]; or the supervisor, [supervisor name and email].
 >
 > ☐ I am 18 or older and agree to take part.
 
