@@ -21,6 +21,7 @@ AREAS = {
     "test_telegram_bot": "Telegram bot (PID should-have)",
     "test_loadboard": "Load board, truck search, REST API",
     "test_copilot": "AI Co-Pilot: email, calls, broker directory",
+    "test_ai_evaluation": "AI evaluation: grounding, prompt injection, robustness",
     "test_validate_engine": "Evaluation tool: engine validation against dispatcher decisions",
     "test_analyse_survey": "Evaluation tool: survey analysis",
 }

@@ -1,0 +1,30 @@
+# Runs the automated test suite and the deployment check on every push and pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install packages
+        run: pip install -r requirements.txt -r requirements-analysis.txt pyflakes
+      - name: Static analysis
+        run: python -m pyflakes accounts analytics config copilot dispatch engine loadboard scripts telegram_bot tests
+      - name: Automated tests
+        run: python manage.py test tests
+      - name: Deployment security check
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_SECRET_KEY: ci-only-secret-key-that-is-long-and-random-enough-for-the-check-0123456789
+          DJANGO_ALLOWED_HOSTS: example.com
+        run: python manage.py check --deploy --fail-level WARNING
