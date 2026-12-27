@@ -16,13 +16,15 @@ from django.utils import timezone
 from accounts.models import User
 from dispatch.models import Assignment, Broker, Driver, Load, Truck
 from engine.models import CompanySettings
+from loadboard import geo
 
-CITIES = [
-    ("Dallas", "TX"), ("Houston", "TX"), ("Atlanta", "GA"), ("Chicago", "IL"),
-    ("Memphis", "TN"), ("Nashville", "TN"), ("Charlotte", "NC"), ("Jacksonville", "FL"),
-    ("Phoenix", "AZ"), ("Los Angeles", "CA"), ("Indianapolis", "IN"), ("Columbus", "OH"),
-    ("Kansas City", "MO"), ("Denver", "CO"), ("Laredo", "TX"), ("Savannah", "GA"),
+# Big freight markets: loads go to these, and start in any city near the truck.
+MARKETS = [
+    "Dallas, TX", "Houston, TX", "Atlanta, GA", "Chicago, IL", "Memphis, TN", "Nashville, TN", "Charlotte, NC",
+    "Jacksonville, FL", "Phoenix, AZ", "Los Angeles, CA", "Indianapolis, IN", "Columbus, OH", "Kansas City, MO",
+    "Denver, CO", "Laredo, TX", "Savannah, GA",
 ]
+MAX_EMPTY_MILES = 160
 COMMODITIES = ["General freight", "Paper products", "Beverages", "Auto parts", "Produce", "Building materials"]
 BROKERS = ["Broker Alpha Logistics", "Broker Bravo Freight", "Broker Charlie Transport",
            "Broker Delta Brokerage", "Broker Echo Supply Chain"]
@@ -70,13 +72,15 @@ class Command(BaseCommand):
         trucks = [Truck.objects.get_or_create(unit_number=f"{101 + i}", defaults={"truck_type": t})[0]
                   for i, t in enumerate([Truck.TruckType.DRY_VAN] * 3 + [Truck.TruckType.REEFER] * 2)]
 
-        now = timezone.now()
+        now = timezone.now().replace(minute=0, second=0, microsecond=0)
         start = now - timedelta(weeks=12)
+        where = {truck.pk: rng.choice(MARKETS) for truck in trucks}  # each truck's last delivery
         count = 0
         for index, (driver, truck) in enumerate(zip(drivers, trucks)):
             pickup = start + timedelta(hours=rng.randint(0, 48) + index * 7)
             while pickup < now - timedelta(days=3):
-                load = self._make_load(rng, brokers, broker_rpm, pickup, dispatcher)
+                load = self._make_load(rng, brokers, broker_rpm, pickup, dispatcher, where[truck.pk])
+                where[truck.pk] = f"{load.destination_city}, {load.destination_state}"
                 Assignment.objects.create(load=load, driver=driver, truck=truck, assigned_by=dispatcher)
                 load.status = Load.Status.DELIVERED
                 load.delivered_at = load.delivery_at
@@ -88,7 +92,8 @@ class Command(BaseCommand):
         for driver, truck, status in ((drivers[0], trucks[0], Load.Status.IN_TRANSIT),
                                       (drivers[1], trucks[1], Load.Status.IN_TRANSIT),
                                       (drivers[2], trucks[2], Load.Status.DISPATCHED)):
-            load = self._make_load(rng, brokers, broker_rpm, now + timedelta(hours=rng.randint(-20, 20)), dispatcher)
+            pickup = now + timedelta(hours=rng.randint(4, 20) * (1 if status == Load.Status.DISPATCHED else -1))
+            load = self._make_load(rng, brokers, broker_rpm, pickup, dispatcher, where[truck.pk])
             Assignment.objects.create(load=load, driver=driver, truck=truck, assigned_by=dispatcher)
             load.status = status
             load.save(update_fields=["status"])
@@ -97,8 +102,8 @@ class Command(BaseCommand):
             truck.status = Truck.Status.IN_USE
             truck.save(update_fields=["status"])
             count += 1
-        for _ in range(3):
-            self._make_load(rng, brokers, broker_rpm, now + timedelta(hours=rng.randint(24, 72)), dispatcher)
+        for truck in (trucks[3], trucks[4], trucks[3]):
+            self._make_load(rng, brokers, broker_rpm, now + timedelta(hours=rng.randint(24, 72)), dispatcher, where[truck.pk])
             count += 1
 
         call_command("seed_marketplace", stdout=self.stdout)
@@ -106,10 +111,16 @@ class Command(BaseCommand):
             f"Seeded {count} loads. Log in as admin, dispatcher or manager with password '{DEMO_PASSWORD}'."
         ))
 
-    def _make_load(self, rng, brokers, broker_rpm, pickup, user):
-        origin, destination = rng.sample(CITIES, 2)
-        loaded = rng.randint(250, 1100)
-        deadhead = rng.randint(0, 160)
+    def _make_load(self, rng, brokers, broker_rpm, pickup, user, truck_at):
+        """One load that starts near `truck_at`, with real road miles for the trip and the empty drive."""
+        def miles(a, b):
+            return geo.road_miles(*geo.find_city(a)[2:], *geo.find_city(b)[2:])
+
+        start = rng.choice([c for c in geo.CITY_LABELS if miles(truck_at, c) <= MAX_EMPTY_MILES])
+        end = rng.choice([c for c in MARKETS if 250 <= miles(start, c) <= 1100])
+        origin, destination = geo.find_city(start), geo.find_city(end)
+        loaded = miles(start, end)
+        deadhead = miles(truck_at, start) or rng.randint(3, 25)
         broker = rng.choice(brokers)
         rpm = broker_rpm[broker.pk] * Decimal(str(rng.uniform(0.85, 1.15)))
         rate = (rpm * loaded / 25).quantize(Decimal("1")) * 25

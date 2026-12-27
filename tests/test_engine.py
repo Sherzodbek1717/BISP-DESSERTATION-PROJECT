@@ -1,5 +1,6 @@
 """Black-box tests for the decision engine (pure Python, no database)."""
 
+from dataclasses import replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from unittest import TestCase
@@ -108,6 +109,15 @@ class HoursOfServiceTests(TestCase):
     def test_unknown_without_dates(self):
         result = core.evaluate(offer("2500", 1000), SETTINGS)
         self.assertEqual(result.hos.status, core.HOS_UNKNOWN)
+        self.assertIn("not checked", result.warnings[0])
+
+    def test_team_drives_without_the_long_rest(self):
+        # 1,000 mi = 20 h driving + 4 h dock: 35 h for one driver, 24 h for two who take turns.
+        self.assertEqual(core.minimum_transit_hours(20, 4), 35)
+        self.assertEqual(core.minimum_transit_hours(20, 4, team=True), 24)
+        load = offer("2500", 1000, hours=30)
+        self.assertEqual(core.evaluate(load, SETTINGS).recommendation, core.REJECT)
+        self.assertEqual(core.evaluate(replace(load, team=True), SETTINGS).recommendation, core.ACCEPT)
 
 
 class ExactLimitTests(TestCase):

@@ -88,8 +88,8 @@ def search_loads(params, engine_settings):
             verdict = evaluate(
                 LoadOffer(
                     rate=posting.rate, loaded_miles=posting.trip_miles, deadhead_miles=deadhead,
-                    pickup_at=posting.pickup_datetime(),
-                    delivery_at=posting.delivery_datetime(engine_settings.average_speed_mph),
+                    pickup_at=posting.pickup_datetime(), delivery_at=posting.stated_delivery(),
+                    team=posting.team_required,
                 ),
                 engine_settings,
             )

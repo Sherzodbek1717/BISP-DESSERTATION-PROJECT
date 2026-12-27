@@ -37,7 +37,7 @@ def verdicts(loads, settings, deadhead=50, miles=None):
         core.evaluate(
             core.LoadOffer(
                 rate=load.rate, loaded_miles=miles(load) if miles else load.trip_miles, deadhead_miles=deadhead,
-                pickup_at=load.pickup_datetime(), delivery_at=load.delivery_datetime(settings.average_speed_mph),
+                pickup_at=load.pickup_datetime(), delivery_at=load.stated_delivery(), team=load.team_required,
             ),
             settings,
         )

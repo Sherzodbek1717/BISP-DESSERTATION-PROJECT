@@ -29,7 +29,7 @@ REJECT = "reject"
 HOS_FEASIBLE = "feasible"
 HOS_TIGHT = "tight"
 HOS_INFEASIBLE = "infeasible"
-HOS_UNKNOWN = "unknown"
+HOS_UNKNOWN = "not checked"
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,7 @@ class LoadOffer:
     pickup_at: datetime | None = None
     delivery_at: datetime | None = None
     driver_hours_available: float | None = None  # hours left in the 70-hour cycle
+    team: bool = False  # two drivers take turns, so the truck does not stop for the 10-hour rest
 
     @property
     def total_miles(self):
@@ -125,8 +126,10 @@ def _round_up_to_step(value, step=COUNTER_OFFER_STEP):
     return Decimal(math.ceil(value / step)) * step
 
 
-def minimum_transit_hours(driving_hours, dock_hours=0.0):
+def minimum_transit_hours(driving_hours, dock_hours=0.0, team=False):
     """Shortest legal elapsed time to drive `driving_hours` plus loading and unloading."""
+    if team:  # one driver rests while the other drives
+        return driving_hours + dock_hours
     remaining = driving_hours
     elapsed = dock_hours
     while remaining > 0:
@@ -142,7 +145,7 @@ def minimum_transit_hours(driving_hours, dock_hours=0.0):
 
 def check_hours_of_service(offer, settings):
     loaded_driving = offer.loaded_miles / settings.average_speed_mph
-    required = minimum_transit_hours(loaded_driving, settings.dock_hours)
+    required = minimum_transit_hours(loaded_driving, settings.dock_hours, offer.team)
     on_duty = offer.total_miles / settings.average_speed_mph + settings.dock_hours
 
     cycle_ok = None
@@ -242,7 +245,7 @@ def evaluate(offer, settings):
     if hos.status == HOS_TIGHT:
         warnings.append(f"Only {hos.slack_hours:.1f} h of slack: any delay risks a late delivery.")
     if hos.status == HOS_UNKNOWN:
-        warnings.append("Enter pickup and delivery times to check hours of service.")
+        warnings.append("Legal hours not checked: the pickup or delivery time is missing. Confirm it before you agree.")
 
     return EngineResult(
         recommendation=recommendation,

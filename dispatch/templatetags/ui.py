@@ -10,7 +10,7 @@ STATUS_COLOURS = {
     "in_use": "primary", "maintenance": "danger",
 }
 RECOMMENDATION_COLOURS = {"accept": "success", "negotiate": "warning", "reject": "danger"}
-HOS_COLOURS = {"feasible": "success", "tight": "warning", "infeasible": "danger", "unknown": "secondary"}
+HOS_COLOURS = {"feasible": "success", "tight": "warning", "infeasible": "danger", "not checked": "secondary"}
 
 
 @register.filter
@@ -46,6 +46,12 @@ def recommendation_colour(value):
 @register.filter
 def hos_colour(value):
     return HOS_COLOURS.get(value, "secondary")
+
+
+@register.filter
+def usd(value, decimals=0):
+    """1234.5 -> $1,234 and -70 -> -$70 (the minus sign goes before the dollar sign)."""
+    return f"{'-' if value < 0 else ''}${abs(value):,.{decimals}f}"
 
 
 @register.filter

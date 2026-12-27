@@ -106,14 +106,13 @@ def book_load(request, pk):
             name=posting.company_name,
             defaults={"contact_phone": posting.contact_phone, "contact_email": posting.contact_email},
         )
-        settings = CompanySettings.load()
         load = Load.objects.create(
             reference=posting.reference,
             broker=broker,
             origin_city=posting.origin_city, origin_state=posting.origin_state,
             destination_city=posting.destination_city, destination_state=posting.destination_state,
             pickup_at=posting.pickup_datetime(),
-            delivery_at=posting.delivery_datetime(settings.average_speed_mph),
+            delivery_at=posting.delivery_datetime(),
             rate=form.cleaned_data["rate"],
             loaded_miles=posting.trip_miles,
             deadhead_miles=form.cleaned_data.get("dh_o") or 0,
@@ -127,6 +126,8 @@ def book_load(request, pk):
         posting.save(update_fields=["status", "booked_by", "booked_load"])
 
     messages.success(request, "Load booked! Assign a driver and truck to dispatch it.")
+    if not posting.stated_delivery():
+        messages.warning(request, "The broker gave no delivery date, so an estimate was filled in. Confirm it and edit the load.")
     return redirect(load)
 
 

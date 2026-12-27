@@ -11,6 +11,8 @@ from django.utils import timezone
 from accounts.models import User
 from dispatch.models import Assignment, Broker, Driver, Load, Truck
 from dispatch.services import DispatchError, assign_load, change_status
+from dispatch.templatetags.ui import usd
+from loadboard import geo
 
 
 def make_user(role, username=None):
@@ -185,3 +187,11 @@ class PageTests(Fixtures):
         response = self.client.get(reverse("dashboard") + "?weeks=12")
         self.assertGreater(response.context["summary"]["count"], 10)
         self.assertTrue(response.context["lanes"])
+        for load in Load.objects.all():  # the demo trips use real road miles
+            start, end = (geo.find_city(f"{c}, {s}") for c, s in (
+                (load.origin_city, load.origin_state), (load.destination_city, load.destination_state)))
+            self.assertEqual(load.loaded_miles, geo.road_miles(*start[2:], *end[2:]), load)
+            self.assertLessEqual(load.deadhead_miles, 160)
+
+    def test_money_format(self):
+        self.assertEqual([usd(1234.4), usd(-70, 2), usd(0)], ["$1,234", "-$70.00", "$0"])

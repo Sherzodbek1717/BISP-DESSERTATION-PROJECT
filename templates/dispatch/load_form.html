@@ -51,7 +51,7 @@
   const csrf = form.querySelector("[name=csrfmiddlewaretoken]").value;
   const fields = ["rate", "loaded_miles", "deadhead_miles", "pickup_at", "delivery_at", "driver_hours_available"];
   const colours = {accept: "success", negotiate: "warning", reject: "danger",
-                   feasible: "success", tight: "warning", infeasible: "danger", unknown: "secondary"};
+                   feasible: "success", tight: "warning", infeasible: "danger", "not checked": "secondary"};
   const money = (v) => Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   let timer;
@@ -71,7 +71,7 @@
             ${metric("Real rate / mile", "$" + r.real_rate_per_mile)}
             ${metric("Posted rate / mile", "$" + r.posted_rate_per_mile)}
             ${metric("Est. cost", "$" + money(r.estimated_cost))}
-            ${metric("Est. profit", "$" + money(r.estimated_profit), Number(r.estimated_profit) < 0 ? "text-danger" : "text-success")}
+            ${metric("Est. profit", (Number(r.estimated_profit) < 0 ? "-$" : "$") + money(Math.abs(r.estimated_profit)), Number(r.estimated_profit) < 0 ? "text-danger" : "text-success")}
             ${metric("Total miles", r.total_miles.toLocaleString("en-US"))}
             ${metric("Empty miles", r.deadhead_pct + "%")}
           </div>

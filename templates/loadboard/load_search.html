@@ -57,7 +57,7 @@
       <th>Age</th><th>Pickup</th><th>Origin</th><th class="text-end">DH-O</th><th></th><th>Destination</th>
       {% if form.cleaned_data.destination %}<th class="text-end">DH-D</th>{% endif %}
       <th class="text-end">Trip</th><th>EQ</th><th class="text-end">Length</th><th class="text-end">Weight</th><th>Cap</th>
-      <th class="text-end">Rate</th><th class="text-end">$/mi</th><th>Smart pick</th><th>Company</th><th>Contact</th>
+      <th class="text-end">Rate</th><th class="text-end" title="Rate divided by all miles, including the empty miles to the pickup">Real $/mi</th><th>Smart pick</th><th>Company</th><th>Contact</th>
     </tr></thead>
     <tbody>
     {% for r in results %}{% with p=r.posting %}
@@ -76,7 +76,7 @@
       <td class="text-end">{{ p.weight_lbs|intcomma }} lbs</td>
       <td>{{ p.get_load_type_display }}</td>
       <td class="text-end fw-semibold">{% if p.rate %}${{ p.rate|floatformat:0|intcomma }}{% else %}–{% endif %}</td>
-      <td class="text-end">{% if p.rate_per_mile %}${{ p.rate_per_mile }}{% else %}–{% endif %}</td>
+      <td class="text-end">{% if r.verdict %}<span title="Posted: ${{ p.rate_per_mile }} per loaded mile">${{ r.real_rate_per_mile }}</span>{% else %}–{% endif %}</td>
       <td>{% if r.verdict %}<span class="verdict badge text-bg-{{ r.verdict.recommendation|recommendation_colour }}">{{ r.verdict.recommendation }}</span>{% else %}<span class="verdict badge text-bg-light border">Call</span>{% endif %}</td>
       <td class="text-primary text-truncate" style="max-width: 180px">{{ p.company_name }}</td>
       <td class="small">{{ p.contact_phone|default:p.contact_email }}</td>

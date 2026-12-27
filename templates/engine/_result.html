@@ -8,7 +8,7 @@
       <div class="col-6"><div class="small text-body-secondary">Real rate / mile</div><div class="metric">${{ result.real_rate_per_mile }}</div></div>
       <div class="col-6"><div class="small text-body-secondary">Posted rate / mile</div><div class="metric">${{ result.posted_rate_per_mile }}</div></div>
       <div class="col-6"><div class="small text-body-secondary">Est. cost</div><div class="metric">${{ result.estimated_cost|intcomma }}</div></div>
-      <div class="col-6"><div class="small text-body-secondary">Est. profit</div><div class="metric {% if result.estimated_profit < 0 %}text-danger{% else %}text-success{% endif %}">${{ result.estimated_profit|intcomma }}</div></div>
+      <div class="col-6"><div class="small text-body-secondary">Est. profit</div><div class="metric {% if result.estimated_profit < 0 %}text-danger{% else %}text-success{% endif %}">{{ result.estimated_profit|usd:2 }}</div></div>
       <div class="col-6"><div class="small text-body-secondary">Total miles</div><div class="metric">{{ result.total_miles|intcomma }}</div></div>
       <div class="col-6"><div class="small text-body-secondary">Empty miles</div><div class="metric">{{ result.deadhead_pct }}%</div></div>
     </div>

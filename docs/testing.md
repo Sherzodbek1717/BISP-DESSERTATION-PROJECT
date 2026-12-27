@@ -42,7 +42,7 @@ negotiation band 15%, average speed 50 mph, 4 h loading/unloading.
 | TC-19 | HOS infeasible beats a great rate | $5,000, 1,100 mi, 24 h window | **Reject** (needs 37 h) | Pass |
 | TC-20 | HOS tight window | 400 mi, 13 h window (needs 12 h) | Accept with "tight" warning | Pass |
 | TC-21 | Not enough 70-hour cycle hours | 10 h left, needs 24 h | **Reject** | Pass |
-| TC-22 | No dates given | No pickup/delivery | HOS "unknown" + warning | Pass |
+| TC-22 | No dates given | No pickup/delivery | Hours "not checked" + warning | Pass |
 | TC-23 | Invalid input | 0 loaded miles | Error, no result | Pass |
 | TC-42 | Boundaries of target and band | $2,500 / $2,499.99 / $2,125 / $2,124.99 for 1,000 mi | Accept / Negotiate / Negotiate / Reject | Pass |
 | TC-43 | Reason just below target | $2,499 and $2,499.99 for 1,000 mi | Reason says "$1 short" and "$0.01 short" (both round to $2.50/mi) | Pass |
@@ -101,6 +101,9 @@ Automated in `tests/test_dispatch.py` and `tests/test_telegram_bot.py`. Allowed 
 | TC-53 | Same load posted by five brokers with different names | Identical recommendation, reasons, and figures | Pass |
 | TC-54 | Every search filter and sort order | Only matching loads, in the right order | Pass |
 | TC-55 | AI draft uses a true number as the wrong kind of fact (the trip's miles as a price, the rate as a mileage) | Draft rejected, template used | Pass |
+| TC-56 | Load posted without a delivery date | Legal hours "not checked" with a warning, never "feasible"; booking says that the date is an estimate | Pass |
+| TC-57 | 1,437 miles by 17:00 the next day, one driver and team | One driver: Reject; team of two who take turns: Accept | Pass |
+| TC-58 | Load 30 miles away in the results | "Real $/mi" includes the empty miles; the posted rate is in the tooltip | Pass |
 
 ## 5. Manual checks (for the report and demo video)
 
@@ -120,7 +123,7 @@ Every figure can be reproduced with the script named in the table.
 
 | Measurement | Result | How |
 |---|---|---|
-| Strength of the engine's tests (mutation testing) | All 77 deliberate mistakes noticed. Before `ExactLimitTests` was added: 42 of 77 (55%), although the tests already ran 99% of the engine's lines | `python scripts/mutation_test.py` |
+| Strength of the engine's tests (mutation testing) | All 78 deliberate mistakes noticed. Before `ExactLimitTests` was added: 42 of 77 at that time (55%), although the tests already ran 99% of the engine's lines | `python scripts/mutation_test.py` |
 | Load search speed | Typical search under 50 ms with 900 loads, about 0.3 s with 19,000; the widest search 0.6 s | `python scripts/performance.py` |
 | Sensitivity of the recommendations | See the report's evaluation chapter | `python scripts/engine_experiments.py` |
 | Distance estimate of the first version (straight line × 1.17) against road miles | Average error 4.2%; 94% of city pairs within 10%; worst −52% around Lake Michigan. Replaced by a table of road miles | `python scripts/distance_accuracy.py` (needs the road data file) |

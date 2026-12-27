@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from dispatch.models import Load
+from engine import core
 from engine.models import CompanySettings
 from loadboard import geo
 from loadboard.models import Equipment, LoadPosting, RecentSearch, TruckPosting
@@ -114,6 +115,24 @@ class SearchTests(TestCase):
         no_rate = next(r for r in search_loads(params(), self.engine) if r.posting == self.no_rate)
         self.assertIsNone(no_rate.verdict)
 
+    def test_legal_hours_need_a_stated_delivery_date(self):
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        for delivery, status in [(None, core.HOS_UNKNOWN), (tomorrow, core.HOS_FEASIBLE), (timezone.localdate(), core.HOS_INFEASIBLE)]:
+            with self.subTest(delivery=delivery):
+                self.near.delivery_date = delivery
+                self.near.save()
+                result = next(r for r in search_loads(params(), self.engine) if r.posting == self.near)
+                self.assertEqual(result.verdict.hos.status, status)
+
+    def test_team_load_is_not_judged_as_one_driver(self):
+        # 1,437 miles by 17:00 the next day: legal for two drivers who take turns, not for one.
+        for team, advice in [(False, core.REJECT), (True, core.ACCEPT)]:
+            with self.subTest(team=team):
+                load = post_load(self.broker, "Dallas, TX", "Los Angeles, CA", rate="4500", team_required=team,
+                                 delivery_date=timezone.localdate() + timedelta(days=1))
+                result = next(r for r in search_loads(params(), self.engine) if r.posting == load)
+                self.assertEqual(result.verdict.recommendation, advice)
+
     def test_min_rate_per_mile_and_sorting(self):
         cheap = post_load(self.broker, "Dallas, TX", "Austin, TX", rate="300")
         found = self.ids(search_loads(params(min_rpm=Decimal("2.00")), self.engine))
@@ -209,6 +228,14 @@ class WebTests(TestCase):
         self.assertEqual(RecentSearch.objects.get(user=self.dispatcher).label, "Dallas, TX → Anywhere")
         self.assertContains(self.client.get(reverse("load_search")), "Recent searches")
 
+    def test_results_show_the_rate_with_empty_miles(self):
+        near = post_load(self.broker, "Fort Worth, TX", "Atlanta, GA", rate="2500")
+        self.client.force_login(self.dispatcher)
+        response = self.client.get(reverse("load_search"), {"origin": "Dallas, TX", "dh_o": 100})
+        real = (near.rate / (near.trip_miles + geo.road_miles(32.78, -96.80, near.origin_lat, near.origin_lon))).quantize(Decimal("0.01"))
+        self.assertLess(real, near.rate_per_mile)
+        self.assertContains(response, f'<span title="Posted: ${near.rate_per_mile} per loaded mile">${real}</span>', html=True)
+
     def test_very_long_search_is_not_saved(self):
         self.client.force_login(self.dispatcher)
         response = self.client.get(reverse("load_search"), {"origin": "Dallas, TX", "junk": "x" * 600})
@@ -224,6 +251,7 @@ class WebTests(TestCase):
         self.client.force_login(self.dispatcher)
         response = self.client.post(reverse("book_load", args=[self.posting.pk]), {"rate": "2600", "dh_o": "12"})
         load = Load.objects.get()
+        self.assertContains(self.client.get(load.get_absolute_url()), "gave no delivery date, so an estimate was filled in")
         self.assertRedirects(response, load.get_absolute_url())
         self.assertEqual((load.rate, load.deadhead_miles, load.broker.name), (Decimal("2600"), 12, "Broker Co"))
         self.posting.refresh_from_db()

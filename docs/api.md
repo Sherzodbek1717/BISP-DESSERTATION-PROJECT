@@ -39,24 +39,27 @@ Parameters: `origin` (required, "City, ST"), `dh_o`, `destination`, `dh_d`, `equ
 (`V`, `R`, `F`, `SD`, `PO`, `BT`), `driver_type` (`solo`/`team`), `load_type`, `date_from`, `date_to`,
 `max_weight`, `min_rpm`, `sort` (`age`, `rpm`, `rate`, `dho`, `trip`, `pickup`).
 
-Example: `/api/loadboard/search/?origin=Dallas, TX&dh_o=100&equipment=V&sort=rpm`
+Example: `/api/loadboard/search/?origin=Edison, NJ&dh_o=100&equipment=V`
 
 ```json
-{"count": 24, "lane_rate_per_mile": "2.10",
- "results": [{"id": 1148, "origin": "Dallas, TX", "destination": "Springfield, MO", "pickup_date": "2026-11-20",
-              "equipment": "Van", "trip_miles": 427, "dh_o": 0, "dh_d": null, "weight_lbs": 22000, "rate": "1200.00", "rate_per_mile": "2.81",
-              "real_rate_per_mile": "2.81", "recommendation": "accept", "company": "Lone Oak Logistics Demo",
-              "contact_phone": "(555) 010-2006", "contact_email": ""}]}
+{"count": 22, "lane_rate_per_mile": "2.10",
+ "results": [{"id": 628, "origin": "Newark, NJ", "destination": "Savannah, GA", "pickup_date": "2026-12-28",
+              "equipment": "Van", "trip_miles": 791, "dh_o": 23, "dh_d": null, "weight_lbs": 28000, "rate": "2025.00",
+              "rate_per_mile": "2.56", "real_rate_per_mile": "2.49", "recommendation": "negotiate",
+              "company": "Prairie Freight Demo", "contact_phone": "(555) 010-2007", "contact_email": "broker7@example.com"}]}
 ```
+
+The posted rate of $2.56 per loaded mile is above the $2.50 target, but the 23 empty miles to the pickup bring
+the real rate down to $2.49.
 
 ## GET /api/loads/
 
 Parameters: `status` (`available`, `dispatched`, `in_transit`, `delivered`).
 
 ```json
-{"count": 2, "results": [{"id": 268, "reference": "RC467121", "broker": "Broker Bravo Freight",
-  "origin": "Charlotte, NC", "destination": "Atlanta, GA",
-  "pickup_at": "2026-11-20T21:03:44+00:00", "delivery_at": "2026-11-23T07:03:44+00:00",
-  "rate": "2100.00", "loaded_miles": 922, "deadhead_miles": 123, "real_rate_per_mile": "2.01",
+{"count": 2, "results": [{"id": 266, "reference": "RC222343", "broker": "Broker Charlie Transport",
+  "origin": "Chattanooga, TN", "destination": "Columbus, OH",
+  "pickup_at": "2026-12-27T12:00:00+00:00", "delivery_at": "2026-12-28T16:00:00+00:00",
+  "rate": "1125.00", "loaded_miles": 467, "deadhead_miles": 132, "real_rate_per_mile": "1.88",
   "status": "in_transit", "driver": "Driver Two", "truck": "102"}]}
 ```

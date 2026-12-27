@@ -130,14 +130,15 @@ class LoadPosting(Place):
     def pickup_datetime(self):
         return timezone.make_aware(datetime.combine(self.pickup_date, time(8, 0)))
 
-    def delivery_datetime(self, average_speed_mph=50):
-        """Delivery date at 17:00, or an estimate from trip length when the broker gave none."""
+    def stated_delivery(self):
+        """The broker's delivery date at 17:00, or None when the broker gave none."""
         if self.delivery_date and self.delivery_date >= self.pickup_date:
-            end = timezone.make_aware(datetime.combine(self.delivery_date, time(17, 0)))
-            if end > self.pickup_datetime():
-                return end
-        days = 1 + self.trip_miles // 500
-        return self.pickup_datetime() + timedelta(days=days, hours=9)
+            return timezone.make_aware(datetime.combine(self.delivery_date, time(17, 0)))
+        return None
+
+    def delivery_datetime(self):
+        """The stated delivery, or an estimate from the trip length to fill in when the load is booked."""
+        return self.stated_delivery() or self.pickup_datetime() + timedelta(days=1 + self.trip_miles // 500, hours=9)
 
     def __str__(self):
         return f"{self.origin_label} → {self.destination_label} ({self.get_equipment_display()})"
