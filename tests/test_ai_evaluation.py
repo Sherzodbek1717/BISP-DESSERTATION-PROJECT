@@ -68,6 +68,13 @@ class GroundingTests(AiEvaluationBase):
                 draft, _ = self.ask(reply(subject="Load", body=body))
             self.assertFalse(draft.ai_used, body)
 
+    def test_a_number_of_the_wrong_kind_is_rejected(self):
+        """The trip's miles must not pass as a price, nor the rate as a mileage."""
+        for body in (f"We can do it for ${self.posting.trip_miles} all-in.", "The trip is 2,500 miles.", "Our MC 2600 is active."):
+            with self.assertLogs("copilot.ai", "WARNING"):
+                draft, _ = self.ask(reply(subject="Load", body=body))
+            self.assertFalse(draft.ai_used, body)
+
     def test_amount_in_the_dispatchers_own_note_is_allowed(self):
         draft, _ = self.ask(reply(subject="Load", body="Could you meet me at $2,800?"), note="ask for $2,800")
         self.assertTrue(draft.ai_used)
@@ -141,7 +148,10 @@ class EvaluateAiCommandTests(AiEvaluationBase):
         text = out.getvalue()
         self.assertIn("prompt injection", text)
         self.assertIn("injection  1/1 passed", text)
-        self.assertIn("lane       2/2 passed", text)
+        self.assertIn("lane       7/7 passed", text)
+        self.assertIn("same_offer 1/1 passed", text)
+        self.assertIn("note_rate  0/3 passed", text)  # this fake model ignores the note, and the rubric notices
+        self.assertEqual(User.objects.get(username="d").first_name, "Sean")  # the matched pair is not saved
 
     def test_needs_an_api_key(self):
         from django.core.management import CommandError, call_command

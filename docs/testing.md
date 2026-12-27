@@ -100,6 +100,7 @@ Automated in `tests/test_dispatch.py` and `tests/test_telegram_bot.py`. Allowed 
 | TC-52 | Road-mileage table | Same both ways, never shorter than the straight line, no city hidden by the search box | Pass |
 | TC-53 | Same load posted by five brokers with different names | Identical recommendation, reasons, and figures | Pass |
 | TC-54 | Every search filter and sort order | Only matching loads, in the right order | Pass |
+| TC-55 | AI draft uses a true number as the wrong kind of fact (the trip's miles as a price, the rate as a mileage) | Draft rejected, template used | Pass |
 
 ## 5. Manual checks (for the report and demo video)
 

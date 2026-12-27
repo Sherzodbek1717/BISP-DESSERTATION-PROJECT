@@ -52,16 +52,22 @@ MC_NUMBER = re.compile(r"\bMC\s*#?\s*(\d{4,8})\b", re.IGNORECASE)
 FREE_TEXT_FACTS = {"broker", "reference"}
 
 
+def _digits(numbers):
+    return {n.replace(",", "") for n in numbers}
+
+
 def ungrounded_numbers(text, facts, extra=""):
-    """Dollar amounts, mileages, and MC numbers in `text` that appear nowhere in the trusted facts or in
-    `extra` (the dispatcher's own note). An empty set means the draft is grounded."""
-    trusted = {k: v for k, v in facts.items() if k not in FREE_TEXT_FACTS}
-    source = json.dumps(trusted) + " " + (extra or "")
-    allowed = {n.replace(",", "") for n in re.findall(r"\d[\d,]*", source)}
-    claimed = set()
-    for pattern in (MONEY, MILES, MC_NUMBER):
-        claimed |= {m.group(1).replace(",", "") for m in pattern.finditer(text or "")}
-    return claimed - allowed
+    """Dollar amounts, mileages, and MC numbers in `text` that are neither in the trusted facts nor in
+    `extra` (the dispatcher's own note). An empty set means the draft is grounded. Each kind is checked
+    against its own facts, so the 780 miles of a trip do not allow a price of $780."""
+    trusted = {k: str(v) for k, v in facts.items() if k not in FREE_TEXT_FACTS}
+    note = _digits(re.findall(r"\d[\d,]*", extra or ""))
+    allowed = {
+        MONEY: _digits(MONEY.findall(" ".join(trusted.values()))),
+        MILES: {v for k, v in trusted.items() if k.endswith("_miles")},
+        MC_NUMBER: set(re.findall(r"\d+", trusted.get("mc_number", ""))),
+    }
+    return {n for pattern, known in allowed.items() for n in _digits(pattern.findall(text or "")) - known - note}
 
 
 @dataclass

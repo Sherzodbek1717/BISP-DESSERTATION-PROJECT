@@ -163,8 +163,9 @@ It prints the agreement rate with a 95% confidence interval, Cohen's kappa, a co
 **AI evaluation.** The AI only writes text that can be checked: a draft that states a rate, mileage, or MC
 number not found in the trusted load details is rejected and the template is used instead, and text
 typed by brokers is passed to the model as data that must not be obeyed. `tests/test_ai_evaluation.py`
-tests both with a fake model. With an API key, score the real model against a rubric (lane, signature,
-length, grounding, and a prompt-injection attack):
+tests both with a fake model. With an API key, score the real model against a rubric: lane, signature,
+length, grounding, a prompt-injection attack, one note worded in three ways (robustness), and the same
+load sent by two dispatchers with different names (fairness):
 
 ```bat
 python manage.py evaluate_ai --cases 10 --out ai_results.csv
@@ -281,7 +282,7 @@ To rename the app, set `APP_NAME` (for example `set APP_NAME=Shawn AI`).
 | Reports: loads by status, loads per driver, total miles for a selected week | `/reports/` |
 | REST API layer | [docs/api.md](docs/api.md): `/api/evaluate/`, `/api/loadboard/search/`, `/api/loads/` |
 | Telegram bot: driver status updates and POD collection | `telegram_bot/` |
-| Black-box testing | `tests/` (140 tests), [docs/testing.md](docs/testing.md) |
+| Black-box testing | `tests/` (141 tests), [docs/testing.md](docs/testing.md) |
 | Anonymised test data | `python manage.py seed_demo` |
 
 ## Telegram bot for drivers
