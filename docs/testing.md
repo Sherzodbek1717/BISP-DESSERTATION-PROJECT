@@ -26,7 +26,7 @@ Automated in `tests/test_requirements.py`.
 
 ## 2. Decision engine: boundary values and equivalence classes
 
-Automated in `tests/test_engine.py`. Settings: cost $2.00/mi, target profit $0.50/mi (target $2.50/mi),
+Automated in `tests/test_engine.py`. Exact limits (`ExactLimitTests`) were added after mutation testing, see section 6. Settings: cost $2.00/mi, target profit $0.50/mi (target $2.50/mi),
 negotiation band 15%, average speed 50 mph, 4 h loading/unloading.
 
 | ID | Class / boundary | Input | Expected | Result |
@@ -90,6 +90,17 @@ Automated in `tests/test_dispatch.py` and `tests/test_telegram_bot.py`. Allowed 
 | TC-47 | In transit → Dispatched (correction) | Dispatched; driver still On load | Pass |
 | TC-48 | Available → Delivered, Dispatched → Delivered, In transit → Available, any change from Delivered, unknown status | Refused with a message | Pass |
 
+## 4b. Reliability, data, and fairness
+
+| ID | Check | Expected | Result |
+|---|---|---|---|
+| TC-49 | Telegram answers with an HTML error page (502) or a cut-off reply | The bot reports it and tries again; it does not stop | Pass |
+| TC-50 | One bad Telegram update between good ones | Logged; the others are handled | Pass |
+| TC-51 | Five dispatchers press Book on the same load at the same moment | One booking; the others are told it is taken | Pass (PostgreSQL) |
+| TC-52 | Road-mileage table | Same both ways, never shorter than the straight line, no city hidden by the search box | Pass |
+| TC-53 | Same load posted by five brokers with different names | Identical recommendation, reasons, and figures | Pass |
+| TC-54 | Every search filter and sort order | Only matching loads, in the right order | Pass |
+
 ## 5. Manual checks (for the report and demo video)
 
 These need a person and a browser; record the date and outcome when you do them.
@@ -101,3 +112,24 @@ These need a person and a browser; record the date and outcome when you do them.
 | M-03 | Real email | Configure Gmail (README), send one email to yourself from a load |
 | M-04 | AI writing | Set `ANTHROPIC_API_KEY`, press Write with AI on an email and a call script |
 | M-05 | Usability | Ask 3–5 dispatchers to find and book a load; time it and note problems (feeds the evaluation chapter) |
+
+## 6. Quality measurements
+
+Every figure can be reproduced with the script named in the table.
+
+| Measurement | Result | How |
+|---|---|---|
+| Strength of the engine's tests (mutation testing) | All 77 deliberate mistakes noticed. Before `ExactLimitTests` was added: 42 of 77 (55%), although the tests already ran 99% of the engine's lines | `python scripts/mutation_test.py` |
+| Load search speed | Typical search under 50 ms with 900 loads, about 0.3 s with 19,000; the widest search 0.6 s | `python scripts/performance.py` |
+| Sensitivity of the recommendations | See the report's evaluation chapter | `python scripts/engine_experiments.py` |
+| Distance estimate of the first version (straight line × 1.17) against road miles | Average error 4.2%; 94% of city pairs within 10%; worst −52% around Lake Michigan. Replaced by a table of road miles | `python scripts/distance_accuracy.py` (needs the road data file) |
+| Accessibility (axe-core, WCAG 2.2 A and AA rules, 26 pages at 1440 and 390 px) | 24 pages had a problem before the fixes, none after. Automatic tools find only part of all problems, so a manual check is still needed | axe-core 4 with Playwright |
+| Layout at 320 to 1920 px wide | No page scrolls sideways | Playwright |
+| Known vulnerabilities in the packages | None after the update to Django 5.2.20; 47 in 5.2.7 | `pip-audit -r requirements.txt` (GitHub Actions runs it weekly) |
+
+## 7. PostgreSQL
+
+The GitHub Actions workflow runs the whole suite on SQLite and on PostgreSQL 16. To do it yourself, set
+`POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`, then `python manage.py test`. TC-51 needs row
+locks, so it is skipped on SQLite. There, a transaction locks the whole database at its start instead
+(`transaction_mode: IMMEDIATE` in the settings), which gives the same result.

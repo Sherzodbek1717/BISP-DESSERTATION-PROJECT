@@ -14,7 +14,7 @@ Status: **Met**, **Partly met** or **Student task** (work the student must do; t
 | Develop the decision and profitability engine | Met | FR6 below; `engine/core.py`; TC-06, TC-11–TC-23 |
 | Develop the analytics dashboard (best lanes, best brokers, empty-mile %, weekly profit) | Met | FR8; `analytics/`; TC-08 |
 | Plan and track with a Gantt chart | Student task | Keep the Gantt chart updated with the supervisor; Git history (`git log`) shows real progress dates |
-| Black-box testing and evaluation against objectives | Met (testing) / Student task (evaluation write-up) | [testing.md](testing.md), [test-results.md](test-results.md): 111 automated tests passing; manual checks M-01–M-05 |
+| Black-box testing and evaluation against objectives | Met (testing) / Student task (evaluation write-up) | [testing.md](testing.md), [test-results.md](test-results.md): 140 automated tests passing; manual checks M-01–M-05 |
 
 ## Scope items
 
@@ -51,7 +51,7 @@ Status: **Met**, **Partly met** or **Student task** (work the student must do; t
 | Presentation: HTML + Bootstrap, charts | Met | `templates/`, Bootstrap 5, Chart.js |
 | Application/API: REST API between front end and server | Met | [api.md](api.md): `/api/evaluate/` (used live by the load-offer page), `/api/loadboard/search/`, `/api/loads/` |
 | Business logic: engine, assignment, reporting | Met | `engine/core.py`, `dispatch/services.py`, `analytics/metrics.py`, `loadboard/search.py` |
-| Data: relational DB of loads, drivers, trucks, brokers, assignments, users | Met | SQLite (dev) / PostgreSQL-ready; [design.md](design.md) ERD |
+| Data: relational DB of loads, drivers, trucks, brokers, assignments, users | Met | SQLite and PostgreSQL (tests pass on both); [design.md](design.md) ERD |
 | Python + Django, GitHub version control | Met | Django 5.2; GitHub repository |
 
 ## Out of scope (kept out, as the PID says)
@@ -74,7 +74,7 @@ Status: **Met**, **Partly met** or **Student task** (work the student must do; t
 
 ## Known limitations (for the evaluation chapter)
 
-1. Distances are straight-line × 1.17 road factor, not true road miles (no paid routing API).
+1. Distances come from a generalised public road network, not truck routing (no paid routing API).
 2. The hours-of-service check is simplified (no 14-hour window, sleeper berth or 34-hour restart).
 3. Demo marketplace data is invented; real loads would need DAT/Truckstop partner APIs.
 4. Profit uses one cost-per-mile benchmark for the whole fleet, at today's setting (past loads are re-priced if it changes).

@@ -200,9 +200,10 @@ with all free-text answers. Every number comes from the file.
 
 ![Load details and booking](docs/screenshots/load-details.png)
 
-Distances (DH-O, DH-D, trip miles) are estimated from city coordinates: straight-line miles × 1.17,
-a typical road-to-straight-line ratio. A routing API would give exact road miles. The city list covers
-136 US freight markets (`loadboard/geo.py`).
+Distances (DH-O, DH-D, trip miles) come from a table of road miles between 136 US freight markets
+(`loadboard/road_miles.json`), worked out once along a public road network with
+`scripts/distance_accuracy.py`. They are close to truck miles but not exact: only a paid routing API
+knows truck restrictions, tolls and closures.
 
 The load board is the platform's own marketplace. Pulling loads from DAT or Truckstop needs
 their paid partner APIs, which the PID puts out of scope.
@@ -280,7 +281,7 @@ To rename the app, set `APP_NAME` (for example `set APP_NAME=Shawn AI`).
 | Reports: loads by status, loads per driver, total miles for a selected week | `/reports/` |
 | REST API layer | [docs/api.md](docs/api.md): `/api/evaluate/`, `/api/loadboard/search/`, `/api/loads/` |
 | Telegram bot: driver status updates and POD collection | `telegram_bot/` |
-| Black-box testing | `tests/` (111 tests), [docs/testing.md](docs/testing.md) |
+| Black-box testing | `tests/` (140 tests), [docs/testing.md](docs/testing.md) |
 | Anonymised test data | `python manage.py seed_demo` |
 
 ## Telegram bot for drivers
@@ -328,7 +329,7 @@ Layered, as in the PID:
 - **AI layer**: `copilot/ai.py` calls Claude with structured JSON output and falls back to templates
 - **Load board**: `loadboard/search.py` (radius search, lane rate, engine on each result) and `loadboard/geo.py` (cities and distances)
 - **Business logic**: `engine/core.py` (pure Python, no Django imports, so it is unit-tested on its own) and `dispatch/services.py` (assignment and status rules)
-- **Data**: relational models (`*/models.py`), SQLite in development; switch to PostgreSQL in `config/settings.py`
+- **Data**: relational models (`*/models.py`), SQLite by default; set `POSTGRES_DB` to use PostgreSQL ([docs/deployment.md](docs/deployment.md))
 
 Entities: User, LoadPosting, TruckPosting, RecentSearch, EmailMessage, CallLog, Broker, Driver, Truck, Load, Assignment,
 ProofOfDelivery, CompanySettings.
