@@ -108,3 +108,84 @@ class HoursOfServiceTests(TestCase):
     def test_unknown_without_dates(self):
         result = core.evaluate(offer("2500", 1000), SETTINGS)
         self.assertEqual(result.hos.status, core.HOS_UNKNOWN)
+
+
+class ExactLimitTests(TestCase):
+    """Each rule at its exact limit and just past it.
+
+    Added after mutation testing (scripts/mutation_test.py) showed that small mistakes in these
+    limits, such as 12 driving hours instead of 11, were not noticed by the earlier tests.
+    """
+
+    def test_driving_limit_break_and_rest(self):
+        for driving, elapsed in [
+            (0, 0),
+            (8, 8),            # no break needed yet
+            (8.5, 9),          # over 8 h of driving: 30-minute break
+            (11, 11.5),        # a full shift
+            (11.5, 22),        # over 11 h: 10 h off duty, then the last half hour
+            (22, 33),
+        ]:
+            with self.subTest(driving=driving):
+                self.assertAlmostEqual(core.minimum_transit_hours(driving), elapsed)
+        self.assertAlmostEqual(core.minimum_transit_hours(8, dock_hours=4), 12)
+
+    def test_slack_limits(self):
+        # 400 miles at 50 mph + 4 dock hours needs 12 h.
+        for window, status, slack in [
+            (11.9, core.HOS_INFEASIBLE, -0.1), (12, core.HOS_TIGHT, 0), (13.9, core.HOS_TIGHT, 1.9), (14, core.HOS_FEASIBLE, 2),
+        ]:
+            with self.subTest(window=window):
+                hos = core.evaluate(offer("1500", 400, hours=window), SETTINGS).hos
+                self.assertEqual(hos.status, status)
+                self.assertAlmostEqual(hos.available_window_hours, window)
+                self.assertAlmostEqual(hos.slack_hours, slack)
+
+    def test_cycle_hours_limit(self):
+        # 1,000 miles at 50 mph + 4 dock hours = 24 on-duty hours, counting empty miles too.
+        enough = core.evaluate(offer("2600", 900, 100, hours=72, cycle=24), SETTINGS)
+        self.assertEqual((enough.hos.on_duty_hours, enough.hos.cycle_ok, enough.recommendation), (24, True, core.ACCEPT))
+        short = core.evaluate(offer("2600", 900, 100, hours=72, cycle=23.9), SETTINGS)
+        self.assertEqual((short.hos.cycle_ok, short.recommendation), (False, core.REJECT))
+        # The delivery window is fine, so the only reason given is the 70-hour cycle.
+        self.assertEqual(len(short.reasons), 1)
+        self.assertIn("23.9 left in the 70-hour cycle", short.reasons[0])
+        no_slack_left = core.evaluate(offer("2600", 900, 100, hours=32.5, cycle=10), SETTINGS)
+        self.assertEqual((no_slack_left.hos.slack_hours, len(no_slack_left.reasons)), (0, 1))
+        no_dates = core.evaluate(offer("2600", 900, 100, cycle=10), SETTINGS)
+        self.assertEqual((no_dates.recommendation, len(no_dates.reasons)), (core.REJECT, 1))
+
+    def test_only_one_date_is_not_enough_to_check_hours(self):
+        load = core.LoadOffer(rate=Decimal("2500"), loaded_miles=1000, pickup_at=PICKUP)
+        self.assertEqual(core.evaluate(load, SETTINGS).hos.status, core.HOS_UNKNOWN)
+        self.assertEqual(load.total_miles, 1000)  # no empty miles unless stated
+
+    def test_warnings_start_only_past_the_limit(self):
+        break_even = core.evaluate(offer("2000", 800, 200, hours=72), SETTINGS)  # profit 0, 20% empty
+        self.assertEqual((break_even.estimated_profit, break_even.deadhead_pct), (0, 20))
+        self.assertEqual(break_even.warnings, [])
+        past = core.evaluate(offer("1999.50", 799, 201, hours=72), SETTINGS)
+        self.assertEqual(past.warnings, ["Below break-even: estimated loss of $0.50.", "Empty miles are 20% of the trip (limit 20%)."])
+
+    def test_profit_margin(self):
+        self.assertEqual(core.evaluate(offer("2500", 1000), SETTINGS).profit_margin_pct, 20)  # $500 of $2,500
+        self.assertEqual(core.evaluate(offer("0", 1000), SETTINGS).profit_margin_pct, -100)
+
+    def test_smallest_and_impossible_values(self):
+        self.assertEqual(core.evaluate(offer("3", 1), SETTINGS).total_miles, 1)
+        self.assertEqual(core.evaluate(offer("0.50", 1), SETTINGS).recommendation, core.REJECT)
+        for rate, loaded, deadhead in [("-0.01", 100, 0), ("100", 100, -1), ("100", 0, 0), ("100", -1, 0)]:
+            with self.subTest(rate=rate, loaded=loaded, deadhead=deadhead), self.assertRaises(ValueError):
+                core.evaluate(offer(rate, loaded, deadhead), SETTINGS)
+
+    def test_dictionary_for_the_web_api(self):
+        data = core.evaluate(offer("2300", 1000, 37, hours=48.26), SETTINGS).as_dict()
+        self.assertEqual((data["recommendation"], data["counter_offer"]), ("negotiate", "2600"))
+        self.assertEqual(data["hos"], {
+            "status": "feasible", "driving_hours": 20.0, "required_transit_hours": 35.0, "available_window_hours": 48.3,
+            "slack_hours": 13.3, "on_duty_hours": 24.7, "cycle_ok": None,
+        })
+        data = core.evaluate(offer("3000", 1007), SETTINGS).as_dict()
+        self.assertIsNone(data["counter_offer"])
+        self.assertEqual((data["hos"]["driving_hours"], data["hos"]["required_transit_hours"]), (20.1, 35.1))
+        self.assertIsNone(data["hos"]["slack_hours"])
