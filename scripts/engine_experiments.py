@@ -106,6 +106,25 @@ def main():
     looks_good = sum(load.rate / load.trip_miles >= settings.target_rate_per_mile for load in loads)
     print(f"Loads whose posted rate meets the ${settings.target_rate_per_mile}/mi target: {looks_good}; of these, "
           f"{misled} ({misled * 100 / looks_good:.1f}%) miss it once 50 empty miles are counted.")
+    rules_only(settings)
+
+
+def rules_only(settings):
+    """Two results that follow from the rules alone, so they hold for real loads too."""
+    empties = (0, 50, 100, 150)
+    print(f"\n### Posted rate per loaded mile needed to earn ${settings.target_rate_per_mile} on every mile driven\n")
+    print("| Loaded miles | " + " | ".join(f"{e} empty" for e in empties) + " |\n|---|" + "---|" * len(empties))
+    for loaded in (200, 500, 1000, 1500):
+        print(f"| {loaded:,} | " + " | ".join(f"${core._money(settings.target_rate_per_mile * (loaded + e) / loaded)}" for e in empties) + " |")
+
+    print(f"\n### Longest legal trip for one driver at {settings.average_speed_mph:.0f} mph with {settings.dock_hours:.0f} h at the docks\n")
+    print("| Hours from pickup to delivery | Longest trip (miles) |\n|---|---|")
+    for window in (12, 24, 36, 48, 72):
+        longest = max(
+            m for m in range(0, 4000)
+            if core.minimum_transit_hours(m / settings.average_speed_mph, settings.dock_hours) <= window
+        )
+        print(f"| {window} | {longest:,} |")
 
 
 if __name__ == "__main__":
