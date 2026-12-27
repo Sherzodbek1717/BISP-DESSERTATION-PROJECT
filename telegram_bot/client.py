@@ -3,6 +3,7 @@
 Only the handful of methods the driver bot needs. See https://core.telegram.org/bots/api
 """
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -33,8 +34,12 @@ class TelegramClient:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 body = json.load(response)
         except urllib.error.HTTPError as exc:
-            body = json.load(exc)
-        except (urllib.error.URLError, TimeoutError) as exc:
+            # Telegram explains its own errors in JSON, but a gateway error (502) is an HTML page.
+            try:
+                body = json.load(exc)
+            except ValueError:
+                raise TelegramError(f"{method} failed: HTTP {exc.code}") from exc
+        except (OSError, http.client.HTTPException, ValueError) as exc:  # network, timeout, cut-off reply
             raise TelegramError(f"Network error calling {method}: {exc}") from exc
         if not body.get("ok"):
             raise TelegramError(f"{method} failed: {body.get('description', 'unknown error')}")
@@ -62,5 +67,5 @@ class TelegramClient:
         try:
             with urllib.request.urlopen(url, timeout=self.timeout) as response:
                 return response.read()
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise TelegramError(f"Could not download file: {exc}") from exc
