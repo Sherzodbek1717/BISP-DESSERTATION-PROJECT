@@ -64,6 +64,8 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-32 | AI request | Fake Claude client | Model `claude-opus-5-5`, structured JSON output, fallback enabled; refusal, bad JSON or network error → template used | Pass |
 | TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; call saved; $2,700 pre-filled for booking | Pass |
 | TC-34 | Broker directory stats | Filter by state TX | Correct load count and average (no double counting) | Pass |
+| TC-59 | Email that cannot be sent | Mail server does not answer | Email kept as *failed* with the reason; the user is told; no server error | Pass |
+| TB-01 | Telegram bot (`tests/test_telegram_bot.py`) | Link with a code; press In transit and Delivered; send a photo | Chat linked, status changed, photo stored with the load | Pass |
 
 ## 4. Security and roles (non-functional)
 
@@ -75,6 +77,7 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-38 | Registration tries to pick the Admin role | Refused | Pass |
 | TC-39 | Another Telegram chat presses a driver's status button | Refused, load unchanged | Pass |
 | TC-40 | POD files opened without login | Redirect to login | Pass |
+| TB-02 | Driver sends a file named `../../pod.pdf` to the bot | Name made safe; the bot answers | Pass |
 | TC-41 | Deployment check (`DJANGO_DEBUG=0 python manage.py check --deploy`) | No issues (HTTPS-only cookies, HSTS, SSL redirect) | Pass (run manually) |
 
 ## 4a. Load status transitions (state transition testing)
@@ -115,7 +118,9 @@ These need a person and a browser; record the date and outcome when you do them.
 | M-02 | Telegram bot end to end | Create a link code, link your phone, dispatch a load, tap In transit and Delivered, send a POD photo |
 | M-03 | Real email | Configure Gmail (README), send one email to yourself from a load |
 | M-04 | AI writing | Set `ANTHROPIC_API_KEY`, press Write with AI on an email and a call script |
-| M-05 | Usability | Ask 5–10 dispatchers to find and book a load; time it and note problems (feeds the evaluation chapter) |
+| M-05 | Other browsers | Open the main pages in Edge, Firefox, and Safari (the automatic checks use Chromium only) |
+| M-06 | Keyboard only | Find and book a load without a mouse: Tab, arrows, Enter |
+| M-07 | Usability | Ask 5–10 dispatchers to find and book a load; time it and note problems (feeds the evaluation chapter) |
 
 ## 6. Quality measurements
 
@@ -127,8 +132,9 @@ Every figure can be reproduced with the script named in the table.
 | Load search speed | Typical search under 50 ms with 900 loads and 0.2–0.3 s with 19,000; the widest search 0.4–0.6 s | `python scripts/performance.py` |
 | Sensitivity of the recommendations | See the report's evaluation chapter | `python scripts/engine_experiments.py` |
 | Distance estimate of the first version (straight line × 1.17) against road miles | Average error 4.2%; 94% of city pairs within 10%; worst −52% around Lake Michigan. Replaced by a table of road miles | `python scripts/distance_accuracy.py` (needs the road data file) |
-| Accessibility (axe-core, WCAG 2.2 A and AA rules, 26 pages at 1440 and 390 px) | 24 pages had a problem before the fixes, none after. Automatic tools find only part of all problems, so a manual check is still needed | axe-core 4 with Playwright |
-| Layout at 320 to 1920 px wide | No page scrolls sideways | Playwright |
+| Accessibility (axe-core, WCAG 2.2 A and AA rules, 26 pages at 1440 and 390 px) | 24 pages had a problem before the fixes, none after. Automatic tools find only part of all problems, so a manual check is still needed | `node scripts/accessibility.js` |
+| Layout at 320 to 1920 px wide | No page scrolls sideways | `node scripts/accessibility.js` |
+| Six dispatchers book the same load at once, 60 loads | Every load booked once, 300 requests refused with a message, no server error. SQLite without the early write lock: almost 300 server errors | `python scripts/booking_race.py` |
 | Known vulnerabilities in the packages | None after the update to Django 5.2.20; 47 in 5.2.7 | `pip-audit -r requirements.txt` (GitHub Actions runs it weekly) |
 
 ## 7. PostgreSQL

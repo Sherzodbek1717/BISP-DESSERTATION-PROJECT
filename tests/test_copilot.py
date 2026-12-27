@@ -113,6 +113,16 @@ class EmailTests(Base):
         self.assertEqual((log.status, log.broker.name), ("sent", "Acme Freight"))
         self.assertContains(self.client.get(reverse("mailbox")), "Truck available")
 
+    def test_failed_email_is_kept_and_the_user_is_told(self):
+        with mock.patch("copilot.views.OutgoingEmail.send", side_effect=OSError("mail server not reachable")):
+            response = self.client.post(reverse("compose_email", args=[self.posting.pk]), {
+                "action": "send", "dh_o": 25, "to_email": "loads@acme.example.com",
+                "subject": "Truck available", "body": "Hello",
+            }, follow=True)
+        log = EmailMessage.objects.get()
+        self.assertEqual((log.status, log.error), ("failed", "mail server not reachable"))
+        self.assertContains(response, "mail server not reachable")
+
     def test_ai_button_without_key_uses_template_and_says_so(self):
         response = self.client.post(reverse("compose_email", args=[self.posting.pk]), {
             "action": "ai", "to_email": "loads@acme.example.com", "subject": "x", "body": "y",
