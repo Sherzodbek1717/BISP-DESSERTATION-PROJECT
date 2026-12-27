@@ -1,9 +1,11 @@
 """Load board tests: distances, load and truck search, booking and posting."""
 
+import threading
 from datetime import timedelta
 from decimal import Decimal
 
-from django.test import TestCase
+from django.db import connection
+from django.test import Client, TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.urls import reverse
 from django.utils import timezone
 
@@ -22,7 +24,7 @@ def user(role, username=None, company=""):
 
 def post_load(broker, origin, destination, rate="2000", days=0, equipment=Equipment.VAN, **extra):
     posting = LoadPosting(
-        posted_by=broker, company_name=broker.company_name or "Broker Co", contact_phone="555",
+        posted_by=broker, company_name=extra.pop("company_name", broker.company_name or "Broker Co"), contact_phone="555",
         pickup_date=timezone.localdate() + timedelta(days=days), equipment=equipment,
         weight_lbs=extra.pop("weight_lbs", 40000), rate=Decimal(rate) if rate else None, **extra,
     )
@@ -47,7 +49,38 @@ class GeoTests(TestCase):
     def test_road_miles_are_realistic(self):
         dallas, houston = geo.find_city("Dallas, TX"), geo.find_city("Houston, TX")
         miles = geo.road_miles(dallas[2], dallas[3], houston[2], houston[3])
-        self.assertTrue(220 < miles < 280, miles)  # real road distance is about 240 mi
+        self.assertEqual(miles, 240)
+
+    def test_road_table_matches_the_city_list(self):
+        table_rows, table = geo._road_table()
+        self.assertEqual(len(table_rows), len(geo.CITIES))
+        self.assertEqual([len(row) for row in table], list(range(len(geo.CITIES))))
+
+    def test_road_is_symmetric_and_never_shorter_than_the_straight_line(self):
+        for i, (_, _, lat_a, lon_a) in enumerate(geo.CITIES):
+            for _, _, lat_b, lon_b in geo.CITIES[:i]:
+                miles = geo.road_miles(lat_a, lon_a, lat_b, lon_b)
+                self.assertEqual(miles, geo.road_miles(lat_b, lon_b, lat_a, lon_a))
+                self.assertGreaterEqual(miles, geo.straight_miles(lat_a, lon_a, lat_b, lon_b))
+            self.assertEqual(geo.road_miles(lat_a, lon_a, lat_a, lon_a), 0)
+
+    def test_lake_michigan_is_not_crossed(self):
+        # The straight line crosses the lake (113 mi); the road goes round it through Chicago.
+        a, b = geo.find_city("Grand Rapids, MI"), geo.find_city("Milwaukee, WI")
+        self.assertGreater(geo.road_miles(a[2], a[3], b[2], b[3]), 250)
+
+    def test_unknown_point_uses_the_estimate(self):
+        dallas = geo.find_city("Dallas, TX")
+        straight = geo.straight_miles(dallas[2], dallas[3], 33.0, -97.0)
+        self.assertEqual(geo.road_miles(dallas[2], dallas[3], 33.0, -97.0), round(straight * geo.ROAD_FACTOR))
+
+    def test_search_box_never_hides_a_city_in_range(self):
+        for radius in (0, 25, 100, 300, 500):
+            for _, _, lat, lon in geo.CITIES:
+                south, north, west, east = geo.bounding_box(lat, lon, radius)
+                for _, _, lat_b, lon_b in geo.CITIES:
+                    if geo.road_miles(lat, lon, lat_b, lon_b) <= radius:
+                        self.assertTrue(south <= lat_b <= north and west <= lon_b <= east)
 
 
 class SearchTests(TestCase):
@@ -88,6 +121,45 @@ class SearchTests(TestCase):
         self.assertNotIn(self.no_rate.pk, found)
         by_dh = search_loads(params(sort="dho"), self.engine)
         self.assertEqual([r.dh_o for r in by_dh], sorted(r.dh_o for r in by_dh))
+
+    def test_every_filter_narrows_the_results(self):
+        today = timezone.localdate()
+        partial = post_load(self.broker, "Dallas, TX", "Tulsa, OK", load_type="partial", weight_lbs=8000)
+        team = post_load(self.broker, "Dallas, TX", "Los Angeles, CA", rate="4500", team_required=True, days=3)
+        for wanted, search in [
+            ({partial.pk}, {"load_type": "partial"}),
+            ({partial.pk}, {"max_weight": 10000}),
+            ({team.pk}, {"driver_type": "team"}),
+            ({team.pk}, {"date_from": today + timedelta(days=2)}),
+            ({team.pk}, {"destination": "Ontario, CA", "dh_d": 60}),
+            (set(), {"destination": "Ontario, CA", "dh_d": 10}),
+        ]:
+            with self.subTest(search=search):
+                self.assertEqual(self.ids(search_loads(params(**search), self.engine)), wanted)
+        self.assertNotIn(team.pk, self.ids(search_loads(params(driver_type="solo"), self.engine)))
+        self.assertNotIn(team.pk, self.ids(search_loads(params(date_to=today + timedelta(days=1)), self.engine)))
+
+    def test_every_sort_order(self):
+        post_load(self.broker, "Dallas, TX", "Los Angeles, CA", rate="4500", days=3)
+        for sort, key, descending in [
+            ("rate", lambda r: r.posting.rate or -1, True),
+            ("rpm", lambda r: r.real_rate_per_mile or -1, True),
+            ("trip", lambda r: r.posting.trip_miles, True),
+            ("pickup", lambda r: r.posting.pickup_date, False),
+            ("not-a-sort", lambda r: r.posting.posted_at, True),  # falls back to newest first
+        ]:
+            with self.subTest(sort=sort):
+                values = [key(r) for r in search_loads(params(sort=sort), self.engine)]
+                self.assertEqual(values, sorted(values, reverse=descending))
+
+    def test_verdict_does_not_depend_on_who_the_broker_is(self):
+        # Fairness: identical loads from differently named brokers must get identical advice.
+        names = ["Miller Freight", "García Logistics", "Nguyen Transport", "Karimov Cargo", "O'Brien Haulage"]
+        for name in names:
+            post_load(self.broker, "Dallas, TX", "Denver, CO", rate="1900", commodity=name, company_name=name)
+        found = [r for r in search_loads(params(destination="Denver, CO"), self.engine)]
+        self.assertEqual({r.posting.company_name for r in found}, set(names))
+        self.assertEqual(len({str(r.verdict.as_dict()) for r in found}), 1)
 
     def test_past_and_booked_loads_are_hidden(self):
         old = post_load(self.broker, "Dallas, TX", "Austin, TX", days=-1)
@@ -235,3 +307,30 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.get(reverse("api_load_search"), {"origin": "Dallas, TX"}).status_code, 403)
         self.client.logout()
         self.assertEqual(self.client.get(reverse("api_loads")).status_code, 302)
+
+
+@skipUnlessDBFeature("has_select_for_update")
+class SimultaneousBookingTests(TransactionTestCase):
+    """Needs row locks, so it runs on PostgreSQL only (see docs/testing.md)."""
+
+    def test_only_one_of_five_dispatchers_gets_the_load(self):
+        posting = post_load(user(User.Role.BROKER, company="Broker Co"), "Dallas, TX", "Atlanta, GA")
+        clients = []
+        for number in range(5):
+            client = Client()
+            client.force_login(user(User.Role.DISPATCHER, f"d{number}"))
+            clients.append(client)
+        start, codes = threading.Barrier(len(clients)), []
+
+        def book(client):
+            start.wait()
+            codes.append(client.post(reverse("book_load", args=[posting.pk]), {"rate": "2000"}).status_code)
+            connection.close()
+
+        threads = [threading.Thread(target=book, args=(client,)) for client in clients]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(codes, [302] * len(clients))
+        self.assertEqual(Load.objects.count(), 1)

@@ -1,11 +1,15 @@
-"""US freight cities and distance estimates for deadhead (DH-O / DH-D) and trip miles.
+"""US freight cities and the distances between them, for deadhead (DH-O / DH-D) and trip miles.
 
-Distances are straight-line (great-circle) miles multiplied by a road circuity
-factor, so they are estimates. A paid routing API would give exact road miles
-(out of scope in the PID).
+City-to-city miles come from road_miles.json, worked out in advance along a public road network
+(scripts/distance_accuracy.py). They are close to, but not exactly, truck-route miles: a paid
+routing API would give those (out of scope in the PID). For any other pair of points the distance
+is estimated as straight-line miles x ROAD_FACTOR.
 """
 
+import json
 import math
+from functools import lru_cache
+from pathlib import Path
 
 ROAD_FACTOR = 1.17  # typical ratio of road miles to straight-line miles in the US
 
@@ -81,13 +85,29 @@ def straight_miles(lat1, lon1, lat2, lon2):
     return 2 * radius * math.asin(math.sqrt(a))
 
 
+@lru_cache(maxsize=None)
+def _road_table():
+    """({(lat, lon): row}, lower-triangular miles) for the cities above."""
+    data = json.loads(Path(__file__).with_name("road_miles.json").read_text(encoding="utf-8"))
+    rows = {find_city(label)[2:]: row for row, label in enumerate(data["cities"])}
+    return rows, data["miles"]
+
+
 def road_miles(lat1, lon1, lat2, lon2):
-    return round(straight_miles(lat1, lon1, lat2, lon2) * ROAD_FACTOR)
+    rows, miles = _road_table()
+    a, b = rows.get((lat1, lon1)), rows.get((lat2, lon2))
+    if a is None or b is None:
+        return round(straight_miles(lat1, lon1, lat2, lon2) * ROAD_FACTOR)
+    return 0 if a == b else miles[max(a, b)][min(a, b)]
 
 
 def bounding_box(lat, lon, road_radius):
-    """Lat/lon box that contains every point within `road_radius` road miles (for a fast SQL prefilter)."""
-    straight = road_radius / ROAD_FACTOR
-    dlat = straight / 69.0
-    dlon = straight / max(1.0, 69.0 * math.cos(math.radians(lat)))
+    """Lat/lon box that contains every point within `road_radius` road miles (for a fast SQL prefilter).
+
+    A road is never shorter than the straight line, so a box around the straight-line circle is
+    enough. The box is slightly larger than the circle; the exact distance is checked afterwards.
+    """
+    angle = (road_radius + 1) / 3958.8  # one extra mile covers rounding
+    dlat = math.degrees(angle)
+    dlon = math.degrees(math.asin(min(1.0, math.sin(angle) / math.cos(math.radians(lat)))))
     return lat - dlat, lat + dlat, lon - dlon, lon + dlon
