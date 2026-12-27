@@ -300,6 +300,25 @@ class WebTests(TestCase):
         self.assertEqual(TruckPosting.objects.filter(posted_by__username="demo_carriers").count(), 10)
 
 
+class DefaultCostTests(TestCase):
+    def test_user_is_told_until_the_carrier_enters_its_own_cost(self):
+        search = reverse("load_search") + "?origin=Dallas%2C+TX&dh_o=100"
+        dispatcher, admin = Client(), Client()
+        dispatcher.force_login(user(User.Role.DISPATCHER))
+        admin.force_login(user(User.Role.ADMIN))
+        self.assertContains(dispatcher.get(search), "default cost of $2.00 per mile")
+        self.assertContains(dispatcher.get(search), "An administrator can enter your own cost")
+        self.assertContains(admin.get(search), "Enter your own cost</a>")
+        settings_page = reverse("engine_settings")
+        self.assertContains(admin.get(settings_page), "still the default value")
+
+        admin.post(settings_page, {"cost_per_mile": "2.34", "target_profit_per_mile": "0.50", "negotiate_band_pct": "15",
+                                   "max_deadhead_pct": "20", "average_speed_mph": "50", "dock_hours": "4"})
+        self.assertContains(dispatcher.get(search), "Your target: $2.84/mi")
+        self.assertNotContains(dispatcher.get(search), "default cost")
+        self.assertNotContains(admin.get(settings_page), "still the default value")
+
+
 class LaneMarketTests(TestCase):
     def test_lane_rate_is_not_truncated(self):
         from loadboard.search import lane_market

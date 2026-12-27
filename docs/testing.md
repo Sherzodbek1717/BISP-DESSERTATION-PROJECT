@@ -65,6 +65,7 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; call saved; $2,700 pre-filled for booking | Pass |
 | TC-34 | Broker directory stats | Filter by state TX | Correct load count and average (no double counting) | Pass |
 | TC-59 | Email that cannot be sent | Mail server does not answer | Email kept as *failed* with the reason; the user is told; no server error | Pass |
+| TC-60 | Cost per mile is still the default | Search page and settings page say so until another cost is saved | Pass |
 | TB-01 | Telegram bot (`tests/test_telegram_bot.py`) | Link with a code; press In transit and Delivered; send a photo | Chat linked, status changed, photo stored with the load | Pass |
 
 ## 4. Security and roles (non-functional)

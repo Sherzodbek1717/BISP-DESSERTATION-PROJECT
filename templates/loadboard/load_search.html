@@ -47,6 +47,10 @@
       </ul>
     </div>
   </div>
+  {% if default_cost %}
+  <p class="small text-body-secondary mb-2"><i class="bi bi-info-circle"></i> The recommendations use the default cost of ${{ default_cost }} per mile, not yours.
+    {% if user.is_platform_admin %}<a href="{% url 'engine_settings' %}">Enter your own cost</a>.{% else %}An administrator can enter your own cost in Engine Settings.{% endif %}</p>
+  {% endif %}
 
   {% if results %}
   <form method="post" action="{% url 'bulk_email' %}" id="bulk-form">{% csrf_token %}

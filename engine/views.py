@@ -64,6 +64,13 @@ class SettingsView(AdminMixin, UpdateView):
     def get_object(self, queryset=None):
         return CompanySettings.load()
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if CompanySettings.load().uses_default_cost:
+            context["notice"] = ("The cost per mile is still the default value. Replace it with your own cost first: "
+                                 "of all settings, it changes the recommendations most.")
+        return context
+
     def form_valid(self, form):
         messages.success(self.request, "Settings saved. New evaluations use these benchmarks.")
         return super().form_valid(form)

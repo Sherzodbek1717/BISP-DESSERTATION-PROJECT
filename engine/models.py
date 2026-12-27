@@ -50,6 +50,11 @@ class CompanySettings(models.Model):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
 
+    @property
+    def uses_default_cost(self):
+        """True until the carrier enters its own cost, the setting that changes the recommendations most."""
+        return self.cost_per_mile == self._meta.get_field("cost_per_mile").default
+
     def to_engine_settings(self):
         return EngineSettings(
             cost_per_mile=self.cost_per_mile,

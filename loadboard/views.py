@@ -64,6 +64,7 @@ def load_search(request):
             total=len(results),
             market=lane_market(form.cleaned_data),
             target_rpm=settings.cost_per_mile + settings.target_profit_per_mile,
+            default_cost=settings.cost_per_mile if settings.uses_default_cost else None,
             can_book=request.user.can_edit_operations,
             searched=True,
         )
