@@ -66,3 +66,10 @@ python manage.py check --deploy
 - Change the demo passwords (`demo12345`) in **Users** or `python manage.py changepassword dispatcher`.
 - Refresh demo loads before a demo: `python manage.py seed_marketplace`.
 - Never commit `db.sqlite3`, secret keys or API keys.
+
+## PostgreSQL (optional)
+
+SQLite is enough for one small carrier. For more users, install `pip install "psycopg[binary]"`, create an
+empty database, and set these environment variables before `migrate`:
+`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` (default 127.0.0.1), and
+`POSTGRES_PORT` (default 5432).

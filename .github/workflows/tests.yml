@@ -9,18 +9,30 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.13"]
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install packages
-        run: pip install -r requirements.txt -r requirements-analysis.txt pyflakes
+        run: pip install -r requirements.txt -r requirements-analysis.txt pyflakes "psycopg[binary]"
       - name: Static analysis
         run: python -m pyflakes accounts analytics config copilot dispatch engine loadboard scripts telegram_bot tests
       - name: Automated tests
+        env:
+          POSTGRES_DB: ${{ matrix.database == 'postgres' && 'ci' || '' }}
+          POSTGRES_PASSWORD: ci-only
         run: python manage.py test tests
       - name: Deployment security check
         env:

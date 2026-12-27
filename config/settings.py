@@ -57,14 +57,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# SQLite for development. To use PostgreSQL, swap ENGINE/NAME and add
-# USER, PASSWORD, HOST and PORT (requires the psycopg package).
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# SQLite by default, so the project runs without installing a database server. Set POSTGRES_DB (and
+# the variables below) to use PostgreSQL instead; it also needs: pip install "psycopg[binary]".
+if os.environ.get("POSTGRES_DB"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["POSTGRES_DB"],
+            "USER": os.environ.get("POSTGRES_USER", "postgres"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
+            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            # SQLite has no row locks. IMMEDIATE makes a transaction take the write lock at its start,
+            # so a second dispatcher booking the same load waits and is then told it is taken,
+            # instead of getting a "database is locked" error.
+            "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+        }
+    }
 
 AUTH_USER_MODEL = "accounts.User"
 
