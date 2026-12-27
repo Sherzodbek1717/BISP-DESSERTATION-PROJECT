@@ -3,7 +3,14 @@
   --sidebar-fg: #cbd5e1;
   --sidebar-active: #4f46e5;
   --app-bg: #f5f6fa;
+  --muted: #596170;
+  /* Darker than Bootstrap's defaults, so links pass WCAG AA contrast (4.5:1) on the grey page. */
+  --bs-link-color: #0a58ca; --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298; --bs-link-hover-color-rgb: 8, 66, 152;
 }
+.btn-outline-primary { --bs-btn-color: #0a58ca; --bs-btn-border-color: #0a58ca; }
+.btn-outline-secondary { --bs-btn-color: #565e64; --bs-btn-border-color: #565e64; }
+.btn-outline-danger { --bs-btn-color: #b02a37; --bs-btn-border-color: #b02a37; }
 body { background: var(--app-bg); font-size: .925rem; }
 
 /* App shell: fixed sidebar on large screens, slide-out menu on small ones. */
@@ -22,7 +29,7 @@ body { background: var(--app-bg); font-size: .925rem; }
 .sidebar-brand a { color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
 .sidebar-brand i { color: #818cf8; }
 .sidebar-nav { flex: 1; overflow-y: auto; padding: .5rem .6rem; }
-.sidebar-section { text-transform: uppercase; font-size: .7rem; letter-spacing: .08em; color: #64748b; font-weight: 700; padding: 1rem .6rem .35rem; }
+.sidebar-section { text-transform: uppercase; font-size: .7rem; letter-spacing: .08em; color: #94a3b8; font-weight: 700; padding: 1rem .6rem .35rem; }
 .sidebar-nav a { display: flex; gap: .65rem; align-items: center; padding: .5rem .65rem; border-radius: .45rem; color: var(--sidebar-fg); text-decoration: none; font-weight: 500; }
 .sidebar-nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
 .sidebar-nav a.active { background: var(--sidebar-active); color: #fff; }
@@ -35,17 +42,17 @@ body { background: var(--app-bg); font-size: .925rem; }
 /* Search pages */
 .page-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
 .search-panel { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid var(--sidebar-active); border-radius: .6rem; padding: 1rem; }
-.search-panel .form-label { font-size: .72rem; font-weight: 600; color: #6b7280; margin-bottom: .2rem; text-transform: uppercase; letter-spacing: .03em; }
+.search-panel .form-label { font-size: .72rem; font-weight: 600; color: var(--muted); margin-bottom: .2rem; text-transform: uppercase; letter-spacing: .03em; }
 .btn-search { background: var(--sidebar-active); border-color: var(--sidebar-active); color: #fff; font-weight: 600; }
 .btn-search:hover { background: #4338ca; color: #fff; }
 .results-card { background: #fff; border: 1px solid #e5e7eb; border-radius: .6rem; overflow: hidden; }
 .results-table { margin: 0; font-size: .85rem; }
-.results-table thead th { background: #f9fafb; color: #6b7280; font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+.results-table thead th { background: #f9fafb; color: var(--muted); font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
 .results-table td { white-space: nowrap; vertical-align: middle; }
 .results-table tbody tr { cursor: pointer; }
 .results-table tbody tr:hover { background: #eef2ff; }
-.dh { color: #6b7280; }
-.empty-state { text-align: center; padding: 3rem 1rem; color: #6b7280; }
+.dh { color: var(--muted); }
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
 .empty-state i { font-size: 3rem; color: #a5b4fc; }
 .recent-card { max-width: 560px; margin: 1.5rem auto 0; }
 .recent-card a { display: flex; gap: .75rem; align-items: center; padding: .6rem .25rem; border-bottom: 1px solid #f1f5f9; text-decoration: none; color: inherit; }

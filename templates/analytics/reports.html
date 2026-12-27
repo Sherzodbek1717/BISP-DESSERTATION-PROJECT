@@ -4,9 +4,9 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h1 class="h3 mb-0">Weekly report <span class="text-body-secondary fs-6">{{ week_start|date:"M d" }} – {{ week_end|date:"M d, Y" }}</span></h1>
   <form method="get" class="d-flex gap-2 d-print-none">
-    <input type="week" name="week" value="{{ week_value }}" class="form-control form-control-sm">
+    <input type="week" name="week" aria-label="Week" value="{{ week_value }}" class="form-control form-control-sm">
     <button class="btn btn-sm btn-outline-primary">Show</button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i></button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()" aria-label="Print"><i class="bi bi-printer"></i></button>
   </form>
 </div>
 <div class="row g-3 mb-4">

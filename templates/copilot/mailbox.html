@@ -3,7 +3,7 @@
 {% block content %}
 <h1 class="page-title"><i class="bi bi-envelope"></i> Mailbox</h1>
 {% if console_mode %}<div class="alert alert-info small"><i class="bi bi-info-circle"></i> Demo mode: emails are printed in the server window instead of being delivered. See the README to connect Gmail.</div>{% endif %}
-<div class="results-card shadow-sm"><div class="table-responsive">
+<div class="results-card shadow-sm"><div class="table-responsive" tabindex="0" role="region" aria-label="Sent emails">
 <table class="table results-table">
   <thead><tr><th>Sent</th><th>To</th><th>Subject</th><th>Broker</th><th>Status</th></tr></thead>
   <tbody>

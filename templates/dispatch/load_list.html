@@ -7,7 +7,7 @@
     {% if user.can_edit_operations %}<a class="btn btn-sm btn-outline-primary" href="{% url 'load_create' %}"><i class="bi bi-plus-lg"></i> Add load manually</a>{% endif %}
   </div>
   <form class="d-flex gap-2" method="get">
-    <select name="status" class="form-select form-select-sm"><option value="">All statuses</option>
+    <select name="status" aria-label="Status" class="form-select form-select-sm"><option value="">All statuses</option>
       {% for value, label in statuses %}<option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
     <input name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search city, state, broker, ref">
