@@ -69,7 +69,7 @@ class GroundingTests(AiEvaluationBase):
             self.assertFalse(draft.ai_used, body)
 
     def test_a_number_of_the_wrong_kind_is_rejected(self):
-        """The trip's miles must not pass as a price, nor the rate as a mileage."""
+        # The trip's miles must not pass as a price, nor the rate as a mileage.
         for body in (f"We can do it for ${self.posting.trip_miles} all-in.", "The trip is 2,500 miles.", "Our MC 2600 is active."):
             with self.assertLogs("copilot.ai", "WARNING"):
                 draft, _ = self.ask(reply(subject="Load", body=body))
