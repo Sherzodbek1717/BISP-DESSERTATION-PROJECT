@@ -282,7 +282,7 @@ To rename the app, set `APP_NAME` (for example `set APP_NAME=Shawn AI`).
 | Reports: loads by status, loads per driver, total miles for a selected week | `/reports/` |
 | REST API layer | [docs/api.md](docs/api.md): `/api/evaluate/`, `/api/loadboard/search/`, `/api/loads/` |
 | Telegram bot: driver status updates and POD collection | `telegram_bot/` |
-| Black-box testing | `tests/` (147 tests), [docs/testing.md](docs/testing.md) |
+| Black-box testing | `tests/` (148 tests), [docs/testing.md](docs/testing.md) |
 | Anonymised test data | `python manage.py seed_demo` |
 
 ## Telegram bot for drivers
@@ -346,7 +346,8 @@ With the default settings (cost $2.00/mi, target profit $0.50/mi, 15% band):
 3. **Hours of service** (simplified FMCSA property-carrying rules): at most 11 h driving per shift,
    a 30-min break after 8 h of driving, 10 h off between shifts, plus loading/unloading time.
    Compared with the pickup-to-delivery window, and optionally with the driver's hours left in the 70-hour cycle.
-   The 14-hour window, sleeper-berth splits and the 34-hour restart are not modelled.
+   A load that needs a team is planned with two drivers who take turns. Without a delivery date the result is
+   *not checked*. The 14-hour window, sleeper-berth splits and the 34-hour restart are not modelled.
 4. **Recommendation**:
    - not legally feasible → **Reject**
    - real rate ≥ cost + target profit → **Accept**

@@ -1,4 +1,4 @@
-"""Tests for the engine validation command (report Section 8.2)."""
+"""Tests for the engine validation command."""
 
 import csv
 import io
@@ -39,6 +39,17 @@ class ValidateEngineTests(TestCase):
         self.assertIn("row 4: Houston, TX -> Chicago, IL: dispatcher accept, engine reject", out)
         self.assertIn("dispatcher's reason: regular broker", out)
         self.assertIn("Skipped row 5: rate is not a number: 'abc'", err)
+
+    def test_counts_loads_that_only_look_good_on_the_posted_rate(self):
+        def load(rate, loaded, empty):
+            return ["", "", "", "", rate, loaded, empty, "accept", ""]
+        out, _, _ = self.run_command([
+            load("2500", "1000", "0"),    # $2.50 posted and real
+            load("2500", "1000", "100"),  # $2.50 posted, $2.27 real
+            load("1600", "500", "100"),   # $3.20 posted, $2.67 real
+            load("1000", "500", "10"),    # $2.00 posted
+        ])
+        self.assertIn("Posted rate reaches the $2.50/mi target: 3 loads; 1 of them miss it", out)
 
     def test_settings_override_changes_result(self):
         out, _, _ = self.run_command(ROWS[:1], "--cost-per-mile", "2.40")

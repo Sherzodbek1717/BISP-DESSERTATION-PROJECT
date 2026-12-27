@@ -26,7 +26,8 @@ from django.db import connection  # noqa: E402
 from engine import core  # noqa: E402
 from engine.models import CompanySettings  # noqa: E402
 from loadboard import geo  # noqa: E402
-from loadboard.models import LoadPosting  # noqa: E402
+from loadboard.models import Equipment, LoadPosting  # noqa: E402
+from loadboard.search import search_loads  # noqa: E402
 
 VERDICTS = [core.ACCEPT, core.NEGOTIATE, core.REJECT]
 
@@ -106,7 +107,62 @@ def main():
     looks_good = sum(load.rate / load.trip_miles >= settings.target_rate_per_mile for load in loads)
     print(f"Loads whose posted rate meets the ${settings.target_rate_per_mile}/mi target: {looks_good}; of these, "
           f"{misled} ({misled * 100 / looks_good:.1f}%) miss it once 50 empty miles are counted.")
+    by_trip_length(loads, base, settings)
+    best_load(settings)
     rules_only(settings)
+    market_averages(settings)
+
+
+def by_trip_length(loads, base, settings):
+    """The same loads that look good on the posted rate, split by trip length."""
+    print("\n### Loads that look good on the posted rate, with 50 empty miles\n")
+    print("| Loaded miles | Look good | Miss the target | of these Negotiate | of these Reject |\n|---|---|---|---|---|")
+    for label, low, high in (("Under 500", 0, 500), ("500 to 999", 500, 1000), ("1,000 and more", 1000, 10**6)):
+        good = [r for load, r in zip(loads, base)
+                if low <= load.trip_miles < high and load.rate / load.trip_miles >= settings.target_rate_per_mile]
+        count = Counter(r.recommendation for r in good)
+        missed = len(good) - count[core.ACCEPT]
+        print(f"| {label} | {len(good)} | {missed} ({missed * 100 / max(len(good), 1):.1f}%) | {count[core.NEGOTIATE]} | {count[core.REJECT]} |")
+
+
+def best_load(settings, radius=150):
+    """Put an empty van in every city and compare the load that three simple rules would choose."""
+    rules = {
+        "Highest total rate": lambda r: r.posting.rate,
+        "Highest posted rate per loaded mile": lambda r: r.posting.rate / r.posting.trip_miles,
+        "Highest real rate per mile": lambda r: r.real_rate_per_mile,
+    }
+    chosen, places, choices = {name: [] for name in rules}, 0, 0
+    for city, state, *_ in geo.CITIES:
+        results = [r for r in search_loads({"origin": f"{city}, {state}", "dh_o": radius, "equipment": Equipment.VAN}, settings)
+                   if r.verdict and r.verdict.hos.status != core.HOS_INFEASIBLE]
+        if len(results) < 2:
+            continue
+        places, choices = places + 1, choices + len(results)
+        for name, key in rules.items():
+            chosen[name].append(max(results, key=key))
+    best = chosen["Highest real rate per mile"]
+    print(f"\n### Which load is chosen? An empty van in {places} cities, loads within {radius} miles "
+          f"(on average {choices / places:.0f} to choose from)\n")
+    print("| Rule | Same load as the real rate | Average real rate | Reaches the target |\n|---|---|---|---|")
+    for name, picks in chosen.items():
+        same = sum(a.posting.pk == b.posting.pk for a, b in zip(picks, best))
+        real = sum(r.real_rate_per_mile for r in picks) / places
+        target = sum(r.verdict.recommendation == core.ACCEPT for r in picks)
+        print(f"| {name} | {same} ({same * 100 / places:.1f}%) | ${real:.2f} | {target} ({target * 100 / places:.1f}%) |")
+
+
+def market_averages(settings):
+    """What would the engine say about an average van load? Rates: DAT spot averages (November 2026: $3.05
+    a mile, $0.96 more than a year earlier). Cost $2.336: American Transportation Research Institute, 2025 average."""
+    print("\n### An average van load of 500 loaded and 50 empty miles\n")
+    print("| Month | Rate per loaded mile | Cost per mile | Real rate | Estimated profit | Recommendation |\n|---|---|---|---|---|---|")
+    for month, rate in (("November 2025", "2.09"), ("November 2026", "3.05")):
+        for cost in ("2.00", "2.336"):
+            r = core.evaluate(core.LoadOffer(rate=Decimal(rate) * 500, loaded_miles=500, deadhead_miles=50),
+                              replace(settings, cost_per_mile=Decimal(cost)))
+            sign = "-" if r.estimated_profit < 0 else ""
+            print(f"| {month} | ${rate} | ${cost} | ${r.real_rate_per_mile} | {sign}${abs(r.estimated_profit):.2f} | {r.recommendation} |")
 
 
 def rules_only(settings):

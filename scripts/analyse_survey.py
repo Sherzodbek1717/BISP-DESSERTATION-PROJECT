@@ -1,4 +1,4 @@
-"""Analyse the Google Forms survey export for report Section 4.3.
+"""Analyse the Google Forms survey export (report: primary research findings).
 
 Usage (from the project folder):
     pip install -r requirements-analysis.txt      (once)

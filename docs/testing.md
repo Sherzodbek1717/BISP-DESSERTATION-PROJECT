@@ -61,7 +61,7 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-29 | Lane rate accuracy | Two Dallas→Atlanta loads | Average $/mi exact (catches a real SQLite integer-division bug found during testing) | Pass |
 | TC-30 | Email broker | Send from a load | Email delivered, reply-to set to dispatcher, saved in Mailbox | Pass |
 | TC-31 | Bulk email | 2 loads, one without email | 1 email sent, other marked "phone only" | Pass |
-| TC-32 | AI request | Fake Claude client | Model `claude-opus-5-5`, structured JSON output, fallback enabled; refusal, bad JSON or network error → template used | Pass |
+| TC-32 | AI request | Fake Claude client | The configured model, structured JSON output, fallback enabled; refusal, bad JSON or network error → template used | Pass |
 | TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; call saved; $2,700 pre-filled for booking | Pass |
 | TC-34 | Broker directory stats | Filter by state TX | Correct load count and average (no double counting) | Pass |
 | TC-59 | Email that cannot be sent | Mail server does not answer | Email kept as *failed* with the reason; the user is told; no server error | Pass |
@@ -129,7 +129,7 @@ Every figure can be reproduced with the script named in the table.
 | Measurement | Result | How |
 |---|---|---|
 | Strength of the engine's tests (mutation testing) | All 78 deliberate mistakes noticed. Before `ExactLimitTests` was added: 42 of 77 at that time (55%), although the tests already ran 99% of the engine's lines | `python scripts/mutation_test.py` |
-| Load search speed | Typical search under 50 ms with 900 loads and 0.2–0.3 s with 19,000; the widest search 0.4–0.6 s | `python scripts/performance.py` |
+| Load search speed (median of 20) | 11–153 ms with 862 loads and 33–374 ms with 19,273, depending on how wide the search is; always under 1 s | `python scripts/performance.py` |
 | Sensitivity of the recommendations | See the report's evaluation chapter | `python scripts/engine_experiments.py` |
 | Distance estimate of the first version (straight line × 1.17) against road miles | Average error 4.2%; 94% of city pairs within 10%; worst −52% around Lake Michigan. Replaced by a table of road miles | `python scripts/distance_accuracy.py` (needs the road data file) |
 | Accessibility (axe-core, WCAG 2.2 A and AA rules, 26 pages at 1440 and 390 px) | 24 pages had a problem before the fixes, none after. Automatic tools find only part of all problems, so a manual check is still needed | `node scripts/accessibility.js` |

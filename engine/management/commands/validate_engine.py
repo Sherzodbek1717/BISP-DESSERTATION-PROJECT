@@ -1,4 +1,4 @@
-"""Compare the decision engine with real dispatcher decisions (report Section 8.2).
+"""Compare the decision engine with real dispatcher decisions (report: comparison with real decisions).
 
 Console output is plain ASCII so it also works when redirected to a file on Windows.
 
@@ -114,6 +114,7 @@ class Command(BaseCommand):
         if not rows:
             raise CommandError("The CSV has no data rows.")
 
+        target = settings.target_rate_per_mile
         matrix = {r: Counter() for r in CLASSES}  # matrix[dispatcher][engine]
         results, skipped = [], []
         for line, row in rows:  # line 1 is the header
@@ -137,6 +138,9 @@ class Command(BaseCommand):
             matrix[decision][verdict.recommendation] += 1
             results.append({**row, "line": line, "dispatcher": decision, "engine": verdict.recommendation,
                             "agree": decision == verdict.recommendation,
+                            "posted_rate_per_mile": round(offer.rate / offer.loaded_miles, 2),
+                            "posted_rate_reaches_target": offer.rate >= target * offer.loaded_miles,
+                            "real_rate_reaches_target": offer.rate >= target * offer.total_miles,
                             "real_rate_per_mile": verdict.real_rate_per_mile,
                             "estimated_profit": verdict.estimated_profit, "hos": verdict.hos.status,
                             "engine_reason": " ".join(verdict.reasons)})
@@ -155,6 +159,10 @@ class Command(BaseCommand):
         w(f"Loads compared: {n}" + (f" ({len(skipped)} skipped)" if skipped else ""))
         w(f"Agreement: {agree}/{n} = {agree / n:.1%} (95% CI {low:.1%} to {high:.1%})")
         w(f"Cohen's kappa: {kappa:.2f}" if kappa is not None else "Cohen's kappa: not defined (one class only)")
+        looks_good = [r for r in results if r["posted_rate_reaches_target"]]
+        missed = sum(not r["real_rate_reaches_target"] for r in looks_good)
+        w(f"Posted rate reaches the ${target}/mi target: {len(looks_good)} loads; {missed} of them miss it "
+          f"once the empty miles are counted")
         w("")
         w("Confusion matrix (rows = dispatcher, columns = engine):")
         w(f"{'':>12}" + "".join(f"{c:>12}" for c in CLASSES))
