@@ -1,4 +1,4 @@
-"""Django settings for the Smart Dispatch platform."""
+"""Django settings for Sean AI."""
 
 import os
 from pathlib import Path

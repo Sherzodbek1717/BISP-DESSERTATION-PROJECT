@@ -262,12 +262,12 @@ def load_states():
 
 
 def navigation_map():
-    p = Page("navigation-map", 6.3, 3.95)
+    p = Page("navigation-map", 6.3, 4.62)
     p.box(3.15, 0.25, "Log in or register", w=1.6, h=0.32, fill=LANE, bold=True)
     columns = [
-        ("Marketplace", "dispatcher, admin", ["Search Loads", "   Load details", "   Book load", "Search Trucks", "My Truck Posts"]),
-        ("AI Co-Pilot", "dispatcher, admin", ["Email broker", "Mailbox", "Call Assistant", "Calls", "Broker Directory", "   Broker page"]),
-        ("My Fleet", "+ manager (view)", ["Status Board", "Booked Loads", "   New load offer", "   Assign, status, POD", "Drivers", "Trucks"]),
+        ("Marketplace", "+ manager (view)", ["Search Loads", "   Load details", "   Book load", "Search Trucks", "My Truck Posts"]),
+        ("AI Co-Pilot", "dispatcher, admin", ["Email broker", "Mailbox", "Call Assistant", "Calls"]),
+        ("My Fleet", "+ manager (view)", ["Status Board", "Booked Loads", "   New load offer", "   Assign, status, POD", "Drivers", "Trucks", "Broker Directory"]),
         ("Analytics", "manager, admin", ["Dashboard", "Weekly report"]),
         ("Admin", "admin", ["Users", "Engine Settings"]),
         ("Broker pages", "broker", ["My Load Posts", "   Post a load", "Search Trucks"]),
@@ -283,6 +283,8 @@ def navigation_map():
             sub = page.startswith("   ")
             p.box(x + (0.06 if sub else 0), 1.62 + j * 0.4, page.strip().replace("Assign, status, POD", "Assign, status,\nPOD"),
                   w=0.83 if sub else 0.95, h=0.32, size=7, edge="#9ca3af" if sub else LINE)
+    p.text(3.15, 4.42, "Dispatchers and administrators can use the pages of the first three groups. "
+                       "A manager can open the\nmarketplace and fleet pages but cannot change, book, or post anything.", 7.2, style="italic")
     p.save()
 
 
@@ -314,25 +316,25 @@ def erd_core():
         p.text(x - w / 2 + 0.06, top + 0.27, fields, 6.9, ha="left", va="top")
         edge[name] = dict(l=(x - w / 2, y), r=(x + w / 2, y), t=(x, top), b=(x, top + h))
 
-    def link(points, one, many, many_text="*"):
-        """A line with 1 at the first end and * (or 0..1) at the other."""
+    def link(points, one, many, many_text="*", one_text="1"):
+        """A line with 1 at the first end and * at the other; 0..1 marks an optional link."""
         p.ax.plot([q[0] for q in points], [q[1] for q in points], color=LINE, lw=0.9, zorder=2)
-        p.text(*one, "1", 7.6, weight="bold")
+        p.text(*one, one_text, 7.6, weight="bold")
         p.text(*many, many_text, 7.6 if many_text != "*" else 10, weight="bold")
 
     link([edge["Driver"]["r"], edge["Assignment"]["l"]], (1.5, 0.63), (1.83, 0.65))
     link([edge["Truck"]["l"], edge["Assignment"]["r"]], (3.44, 0.63), (3.18, 0.65))
-    link([edge["Truck"]["r"], edge["TruckPosting"]["l"]], (4.79, 0.63), (4.93, 0.65))
-    link([edge["Driver"]["b"], edge["ProofOfDelivery"]["t"]], (0.9, 1.2), (0.92, 1.93))
+    link([edge["Truck"]["r"], edge["TruckPosting"]["l"]], (4.86, 0.63), (4.93, 0.85), one_text="0..1")
+    link([edge["Driver"]["b"], edge["ProofOfDelivery"]["t"]], (0.97, 1.2), (0.92, 1.93), one_text="0..1")
     link([edge["Load"]["t"], edge["Assignment"]["b"]], (2.58, 1.77), (2.6, 1.17))
     link([edge["Load"]["l"], edge["ProofOfDelivery"]["r"]], (1.83, 2.26), (1.5, 2.28))
-    link([edge["Load"]["r"], edge["LoadPosting"]["l"]], (3.17, 2.26), (3.37, 2.26), "0..1")
+    link([edge["Load"]["r"], edge["LoadPosting"]["l"]], (3.21, 2.26), (3.41, 2.26), "0..1", "0..1")
     link([edge["Broker"]["t"], edge["Load"]["b"]], (2.58, 3.49), (2.6, 2.98))
-    link([(3.11, 3.8), (4.12, 3.8), edge["LoadPosting"]["b"]], (3.19, 3.71), (4.22, 2.98))
-    link([(4.73, 2.02), (4.99, 2.02)], (4.79, 1.93), (4.92, 1.95))
-    link([(4.73, 2.6), (4.86, 2.6), (4.86, 3.12), (4.99, 3.12)], (4.79, 2.51), (4.93, 3.05))
-    link([(3.11, 4.0), (5.6, 4.0), edge["EmailMessage"]["b"]], (3.19, 3.91), (5.7, 3.55))
-    link([(3.11, 4.2), (6.27, 4.2), (6.27, 2.02), (6.21, 2.02)], (3.19, 4.11), (6.24, 1.88))
+    link([(3.11, 3.8), (4.12, 3.8), edge["LoadPosting"]["b"]], (3.24, 3.71), (4.22, 2.98), one_text="0..1")
+    link([(4.73, 2.02), (4.99, 2.02)], (4.86, 1.93), (4.92, 2.15), one_text="0..1")
+    link([(4.73, 2.6), (4.86, 2.6), (4.86, 3.12), (4.99, 3.12)], (4.86, 2.51), (4.93, 3.05), one_text="0..1")
+    link([(3.11, 4.0), (5.6, 4.0), edge["EmailMessage"]["b"]], (3.24, 3.91), (5.7, 3.55), one_text="0..1")
+    link([(3.11, 4.2), (6.27, 4.2), (6.27, 2.02), (6.21, 2.02)], (3.24, 4.11), (6.24, 1.88), one_text="0..1")
     link([edge["User"]["b"], edge["RecentSearch"]["t"]], (0.9, 4.42), (0.92, 4.93))
     p.text(4.75, 5.1, "User is also linked to Load, LoadPosting,\nTruckPosting, Assignment, EmailMessage, and\nCallLog, to record who did what.\nCompanySettings holds one row.", 7.2, style="italic")
     p.save()

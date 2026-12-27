@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 POD_GRACE_PERIOD = timedelta(hours=72)
 
 HELP_TEXT = (
-    "<b>Smart Dispatch driver bot</b>\n"
+    "<b>Sean AI driver bot</b>\n"
     "/load – your current load\n"
     "Send a <b>photo or PDF of the signed POD</b> and it is attached to your load.\n"
     "/help – this message"

@@ -115,7 +115,7 @@ These need a person and a browser; record the date and outcome when you do them.
 | M-02 | Telegram bot end to end | Create a link code, link your phone, dispatch a load, tap In transit and Delivered, send a POD photo |
 | M-03 | Real email | Configure Gmail (README), send one email to yourself from a load |
 | M-04 | AI writing | Set `ANTHROPIC_API_KEY`, press Write with AI on an email and a call script |
-| M-05 | Usability | Ask 3–5 dispatchers to find and book a load; time it and note problems (feeds the evaluation chapter) |
+| M-05 | Usability | Ask 5–10 dispatchers to find and book a load; time it and note problems (feeds the evaluation chapter) |
 
 ## 6. Quality measurements
 
@@ -124,7 +124,7 @@ Every figure can be reproduced with the script named in the table.
 | Measurement | Result | How |
 |---|---|---|
 | Strength of the engine's tests (mutation testing) | All 78 deliberate mistakes noticed. Before `ExactLimitTests` was added: 42 of 77 at that time (55%), although the tests already ran 99% of the engine's lines | `python scripts/mutation_test.py` |
-| Load search speed | Typical search under 50 ms with 900 loads, about 0.3 s with 19,000; the widest search 0.6 s | `python scripts/performance.py` |
+| Load search speed | Typical search under 50 ms with 900 loads and 0.2–0.3 s with 19,000; the widest search 0.4–0.6 s | `python scripts/performance.py` |
 | Sensitivity of the recommendations | See the report's evaluation chapter | `python scripts/engine_experiments.py` |
 | Distance estimate of the first version (straight line × 1.17) against road miles | Average error 4.2%; 94% of city pairs within 10%; worst −52% around Lake Michigan. Replaced by a table of road miles | `python scripts/distance_accuracy.py` (needs the road data file) |
 | Accessibility (axe-core, WCAG 2.2 A and AA rules, 26 pages at 1440 and 390 px) | 24 pages had a problem before the fixes, none after. Automatic tools find only part of all problems, so a manual check is still needed | axe-core 4 with Playwright |
