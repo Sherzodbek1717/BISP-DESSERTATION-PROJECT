@@ -1,0 +1,21 @@
+# Checks the installed packages for known security problems: every Monday, when they change, or by hand.
+# Kept apart from the tests, because a newly published problem is not caused by the latest commit.
+name: Dependency audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    paths: ["requirements.txt", ".github/workflows/audit.yml"]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
