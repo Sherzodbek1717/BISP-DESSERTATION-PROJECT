@@ -42,7 +42,7 @@ scripts you can open in Notepad to check).
 
 ## How to run it on Windows (step by step)
 
-You need **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/).
+You need **Python 3.13 or newer** from [python.org](https://www.python.org/downloads/) (3.10 is the oldest version that works).
 When installing, tick **"Add Python to PATH"**.
 
 ### Step 1: Open Command Prompt
@@ -139,18 +139,18 @@ python manage.py test tests
 |---|---|
 | [docs/design.md](docs/design.md) | Process (as-is / to-be), use cases, architecture, booking sequence, ERD, design decisions |
 | [docs/traceability.md](docs/traceability.md) | Every PID objective, scope item and FR → status, code, test; limitations for the evaluation |
-| [docs/testing.md](docs/testing.md) | Black-box test plan: 41 test cases incl. boundary values, plus manual checks |
+| [docs/testing.md](docs/testing.md) | Black-box test plan: 62 test cases incl. boundary values, plus manual checks and measurements |
 | [docs/test-results.md](docs/test-results.md) | Results of the last real run of all automated tests (`python scripts/test_report.py`) |
 | [docs/api.md](docs/api.md) | JSON API with real example responses |
-| [docs/survey.md](docs/survey.md) | Survey questionnaire (40+ responses) and interview guide |
+| [docs/survey.md](docs/survey.md) | Survey questionnaire, interview guide, and how the answers are analysed |
 | [docs/deployment.md](docs/deployment.md) | Putting the site online (PythonAnywhere) |
 | `docs/diagrams/*.png` | Diagrams ready to paste into Word |
 
-## Evaluation tools (report Chapters 4 and 8)
+## Evaluation tools (report Sections 3.3, 6.7, and 7.6)
 
 **Engine validation.** Compare Sean AI with real dispatcher decisions. Fill in a spreadsheet of real,
 anonymised load offers (columns `rate`, `loaded_miles`, `deadhead_miles`, `dispatcher_decision`, and
-optionally `pickup`, `delivery`, `origin`, `destination`, `reason`), save it as CSV, then:
+optionally `pickup`, `delivery`, `origin`, `destination`, `reason`), save it as **CSV UTF-8**, then:
 
 ```bat
 python manage.py validate_engine loads.csv --out results.csv
@@ -168,7 +168,7 @@ length, grounding, a prompt-injection attack, one note worded in three ways (rob
 load sent by two dispatchers with different names (fairness):
 
 ```bat
-python manage.py evaluate_ai --cases 10 --out ai_results.csv
+python manage.py evaluate_ai --cases 20 --out ai-eval.csv
 ```
 
 **Survey analysis.** Download the Google Forms responses as CSV, then:

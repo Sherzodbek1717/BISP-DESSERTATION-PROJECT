@@ -26,8 +26,9 @@ Automated in `tests/test_requirements.py`.
 
 ## 2. Decision engine: boundary values and equivalence classes
 
-Automated in `tests/test_engine.py`. Exact limits (`ExactLimitTests`) were added after mutation testing, see section 6. Settings: cost $2.00/mi, target profit $0.50/mi (target $2.50/mi),
-negotiation band 15%, average speed 50 mph, 4 h loading/unloading.
+Automated in `tests/test_engine.py`. Exact limits (`ExactLimitTests`) were added after mutation testing, see
+section 6. Settings: cost $2.00/mi, target profit $0.50/mi (target $2.50/mi), negotiation band 15%, average speed
+50 mph, 4 h loading/unloading.
 
 | ID | Class / boundary | Input | Expected | Result |
 |---|---|---|---|---|
@@ -53,7 +54,7 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 
 | ID | Feature | Input | Expected | Result |
 |---|---|---|---|---|
-| TC-24 | DH-O radius | Search Dallas, DH-O 100 | Fort Worth load (~35 mi) found; Houston (~240 mi) not; Houston found at DH-O 300 | Pass |
+| TC-24 | DH-O radius | Search Dallas, DH-O 100 | Fort Worth load (32 mi) found; Houston (240 mi) not; Houston found at DH-O 300 | Pass |
 | TC-25 | Filters | Destination Memphis; equipment Van | Only matching loads | Pass |
 | TC-26 | Minimum $/mile | Min $2.00 | Cheap load and "call for rate" loads excluded | Pass |
 | TC-27 | Hidden loads | Past pickup date; already booked | Not shown | Pass |
@@ -65,7 +66,7 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; call saved; $2,700 pre-filled for booking | Pass |
 | TC-34 | Broker directory stats | Filter by state TX | Correct load count and average (no double counting) | Pass |
 | TC-59 | Email that cannot be sent | Mail server does not answer | Email kept as *failed* with the reason; the user is told; no server error | Pass |
-| TC-60 | Cost per mile is still the default | Search page and settings page say so until another cost is saved | Pass |
+| TC-60 | Default cost per mile | Open the search page and the settings page; then save another cost | Both pages say that the cost is only the default, until another one is saved | Pass |
 | TB-01 | Telegram bot (`tests/test_telegram_bot.py`) | Link with a code; press In transit and Delivered; send a photo | Chat linked, status changed, photo stored with the load | Pass |
 
 ## 4. Security and roles (non-functional)

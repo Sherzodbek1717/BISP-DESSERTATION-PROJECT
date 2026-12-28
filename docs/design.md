@@ -1,9 +1,8 @@
 # System design
 
 PID objective: *"To design the interface, database, and system architecture, producing interface
-prototypes and an entity-relationship diagram."* Most diagrams are drawn by `scripts/diagrams.py`, the use case
-diagram by `scripts/use_case_diagram.py`, and the full ERD and the sequence diagram from Mermaid
-sources (`docs/diagrams/*.mmd`, which GitHub renders and you can edit at mermaid.live).
+prototypes and an entity-relationship diagram."* The diagrams are drawn by `scripts/diagrams.py`. The full
+entity-relationship diagram is drawn from the Django models by `scripts/erd.py`, so it always matches the code.
 
 ## 1. Business process: as-is and to-be
 
@@ -36,7 +35,7 @@ pages, the JSON API and the Telegram bot.
 | Decision | Choice | Reason |
 |---|---|---|
 | Framework | Django 5.2 (LTS) | Built-in authentication, admin, ORM, forms and CSRF protection; long-term support |
-| Database | SQLite by default, PostgreSQL by setting `POSTGRES_DB` | Zero setup for students and markers; the whole test suite passes on both |
+| Database | SQLite by default, PostgreSQL by setting `POSTGRES_DB` | No installation needed; the whole test suite passes on both |
 | Front end | Server-rendered templates + Bootstrap 5, small JavaScript | Fast, works without a build step, responsive on phones; the files are stored in the project (`static/vendor/`), so it also works offline |
 | Business logic | Pure Python modules | Unit-testable; one source of truth for every channel |
 | AI | Claude API, structured JSON output, fallback model, templates when no key | Reliable output format; the app never breaks without AI |
@@ -69,8 +68,8 @@ The main tables and their key fields:
 
 ![Core ERD](diagrams/erd-core.png)
 
-The full diagram is generated from the actual Django models, so it always matches the code (Django's
-built-in permission fields on User are left out for clarity).
+The full diagram with every field and type (Django's built-in permission fields on User are left out for
+clarity):
 
 ![ERD](diagrams/erd.png)
 
@@ -93,11 +92,13 @@ Design notes:
 
 ![Navigation map](diagrams/navigation-map.png)
 
-Screenshots of the implemented interface (replacing paper prototypes) are in `docs/screenshots/`:
+The screens were designed in the working system, so they take the place of separate prototypes. Screenshots are in
+`docs/screenshots/`:
 Search Loads, load details, Search Trucks, Email broker, Call Assistant, Broker Directory, status
 board, dashboard and the phone layout. Design principles: a dark sidebar like DAT One and Neblo, one
 primary action per screen, colour used only for meaning (green Accept, amber Negotiate, red Reject),
 large tap targets on phones, keyboard-accessible rows. The first version (October 2026) is kept in
 `v1-board.png` and `v1-offer.png` for comparison.
 
-To regenerate the ERD after changing models: `python scripts/erd.py > docs/diagrams/erd.mmd`.
+To draw the diagrams again after a change: `pip install -r requirements-analysis.txt`, then
+`python scripts/diagrams.py` and `python scripts/erd.py`.

@@ -13,7 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Polygon, Rectangle
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "diagrams"
 INK, LINE, SOFT, LANE = "#1f2937", "#4b5563", "#eef0fb", "#f3f4f6"
@@ -340,8 +340,89 @@ def erd_core():
     p.save()
 
 
+def use_cases():
+    p = Page("use-cases", 6.3, 4.12)
+    p.ax.add_patch(Rectangle((0.98, 0.04), 4.32, 3.76, fc="#fafbff", ec=INK, lw=1.1, zorder=0))
+    p.text(3.14, 0.18, "Sean AI", 8.4, weight="bold")
+    left = ["Judge a load offer", "Search loads", "Book a load", "Email brokers", "Prepare and log a call",
+            "Browse the broker directory", "Assign driver and truck", "Post an empty truck"]
+    right = ["Update the status in Telegram", "Send the delivery photo", "View the dashboard", "View the weekly report",
+             "Change the engine settings", "Manage users and roles", "Post a load"]
+    w, h = 1.88, 0.29
+    at = {name: (2.03, 0.47 + i * 0.376) for i, name in enumerate(left)}
+    at |= {name: (4.25, 0.47 + i * 0.376) for i, name in enumerate(right)}
+    at["Search trucks"] = (3.14, 0.47 + 8 * 0.376)
+    for name, (x, y) in at.items():
+        p.ax.add_patch(Ellipse((x, y), w, h, fc=SOFT, ec=LINE, lw=0.9, zorder=3))
+        p.text(x, y, name, 7.4)
+
+    def actor(x, y, name):
+        """A stick figure whose arms are at height y."""
+        p.ax.add_patch(Circle((x, y - 0.17), 0.07, fc="white", ec=INK, lw=1, zorder=4))
+        for a, b in [((x, y - 0.1), (x, y + 0.1)), ((x - 0.12, y - 0.03), (x + 0.12, y - 0.03)),
+                     ((x, y + 0.1), (x - 0.09, y + 0.24)), ((x, y + 0.1), (x + 0.09, y + 0.24))]:
+            p.ax.plot([a[0], b[0]], [a[1], b[1]], color=INK, lw=1, zorder=4)
+        p.text(x, y + 0.33, name, 7.8, weight="bold")
+
+    def line(*points):
+        p.ax.plot([q[0] for q in points], [q[1] for q in points], color="#9097a3", lw=0.6, zorder=1)
+
+    actor(0.36, 1.82, "Dispatcher")
+    hand = (0.6, 1.79)
+    for name in left:
+        line(hand, (at[name][0] - w / 2, at[name][1]))
+    x, y = at["Search trucks"]
+    line(hand, (1.05, y), (x - w / 2, y))
+    for name, y, cases in [("Driver", 0.69, right[:2]), ("Manager", 1.54, right[2:4]), ("Administrator", 2.34, right[2:6]), ("Broker", 3.19, right[6:])]:
+        actor(5.83, y, name)
+        for case in cases:
+            line((5.65, y - 0.03), (at[case][0] + w / 2, at[case][1]))
+    x, y = at["Search trucks"]
+    line((5.65, 3.16), (x + w / 2, y))
+    for lower, label in [(1, "«include»"), (2, "«extend»")]:  # searching judges every load; a search may end in a booking
+        y = 0.47 + lower * 0.376
+        p.arrow((2.66, y - 0.108), (2.66, y - 0.268), dashed=True)
+        p.text(2.72, y - 0.188, label, 6, ha="left")
+    p.text(3.14, 3.97, "Everyone except the driver logs in first. An administrator can use every web function. A manager can also\n"
+                       "search loads and view the fleet without changing anything.", 6.8, style="italic")
+    p.save()
+
+
+def booking_sequence():
+    p = Page("booking-sequence", 6.3, 4.28)
+    people = [("Dispatcher", 0.55, AMBER), ("Sean AI (web)", 1.94, SOFT), ("Decision engine", 3.05, SOFT),
+              ("Broker", 3.98, AMBER), ("Telegram bot", 4.89, SOFT), ("Driver", 5.79, AMBER)]
+    at = {name: x for name, x, _ in people}
+    for name, x, fill in people:
+        p.ax.plot([x, x], [0.34, 4.26], color="#9ca3af", lw=0.8, linestyle="--", zorder=1)
+        p.box(x, 0.19, "", w=0.87, h=0.3, fill=fill)
+        p.text(x, 0.225, name, 7.4, va="baseline", weight="bold")
+    web = "Sean AI (web)"
+    messages = [
+        ("Dispatcher", web, "Search loads near the truck", False), (web, "Decision engine", "Judge each load", False),
+        ("Decision engine", web, "Recommendation", True), (web, "Dispatcher", "Results with the real rate", True),
+        ("Dispatcher", web, "Open Email or Call Assistant", False), (web, "Dispatcher", "Draft, target, lowest rate", True),
+        ("Dispatcher", "Broker", "Email or phone call", False), ("Broker", "Dispatcher", "Agreed rate", True),
+        ("Dispatcher", web, "Book at the agreed rate", False), (web, web, "Create the load and close the posting", False),
+        ("Dispatcher", web, "Assign driver and truck", False), (web, "Telegram bot", "Inform the driver", False),
+        ("Telegram bot", "Driver", "Load, button", False), ("Driver", "Telegram bot", "Status, photo", False),
+        ("Telegram bot", web, "Change the status, store the photo", False), (web, "Dispatcher", "Board and reports updated", True),
+    ]
+    for i, (sender, receiver, text, reply) in enumerate(messages):
+        a, b, y = at[sender], at[receiver], 0.6 + i * 0.235
+        if sender == receiver:
+            p.arrow((a, y - 0.05), (a + 0.22, y - 0.05), (a + 0.22, y + 0.06), (a, y + 0.06))
+            p.text(a + 0.27, y, text, 7.2, ha="left", bbox=dict(fc="white", ec="none", pad=0.4))
+        else:
+            p.arrow((a, y), (b, y), dashed=reply)
+            middle = 3.515 if text == "Inform the driver" else (a + b) / 2  # between two lifelines, not on one
+            p.text(middle, y - 0.075, text, 7.2, bbox=dict(fc="white", ec="none", pad=0.2))
+    p.save()
+
+
 DIAGRAMS = {"process-as-is": process_as_is, "process-to-be": process_to_be, "engine-decision": engine_decision,
-            "architecture": architecture, "ai-safeguards": ai_safeguards, "load-states": load_states, "navigation-map": navigation_map, "erd-core": erd_core}
+            "architecture": architecture, "ai-safeguards": ai_safeguards, "load-states": load_states, "navigation-map": navigation_map, "erd-core": erd_core,
+            "use-cases": use_cases, "booking-sequence": booking_sequence}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or DIAGRAMS:
