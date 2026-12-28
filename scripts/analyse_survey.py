@@ -28,10 +28,10 @@ QUESTIONS = [
     ("role", ["what is your role"], "single",
      ["Dispatcher (company or independent)", "Owner-operator", "Fleet owner / carrier manager"]),
     ("us_loads", ["work with us trucking loads"], "single", ["Yes", "No"]),
-    ("trucks", ["how many trucks"], "single", ["1", "2–5", "6–10", "11 or more"]),
+    ("trucks", ["how many trucks"], "single", ["1 truck", "2 to 5 trucks", "6 to 10 trucks", "11 or more trucks"]),
     ("based", ["where are you based"], "single", ["Uzbekistan", "United States", "Other country"]),
     ("experience", ["how long have you been dispatching"], "single",
-     ["Less than 1 year", "1–2 years", "3–5 years", "More than 5 years"]),
+     ["Less than 1 year", "1 to 2 years", "3 to 5 years", "More than 5 years"]),
     ("load_tools", ["tools do you use to find loads"], "multi",
      ["DAT One", "Truckstop", "123Loadboard", "Emails from brokers", "An AI tool (e.g. Neblo AI, Numeo AI)"]),
     ("records", ["keep records of booked loads"], "multi",
@@ -43,7 +43,7 @@ QUESTIONS = [
     ("decide", ["decide if a load is worth"], "single",
      ["I calculate rate per mile in my head", "I use a calculator or spreadsheet", "Software tells me",
       "Experience / feeling"]),
-    ("contacts", ["emails or calls to brokers"], "single", ["0–10", "11–30", "31–60", "More than 60"]),
+    ("contacts", ["emails or calls to brokers"], "single", ["0 to 10", "11 to 30", "31 to 60", "More than 60"]),
     ("time_sink", ["most time in your working day"], "text", []),
     ("features", ["how useful would each feature be"], "grid", []),
     ("trust_email", ["trust an email written by ai"], "single", ["Yes", "Maybe", "No"]),
@@ -68,8 +68,9 @@ TITLES = {
 
 
 def norm(text):
-    """Lower case, unify dashes and spaces, so '2-5' in a CSV matches the option '2–5'."""
+    """Lower case, unify dashes, ranges, and spaces: '$25-75' matches '$25–75', and '1–2 years' matches '1 to 2 years'."""
     text = (text or "").replace("–", "-").replace("—", "-").replace("’", "'").lower()
+    text = re.sub(r"(\d) ?- ?(\$?\d)", r"\1 to \2", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -208,8 +209,9 @@ def main(argv=None):
 
     # Small (1–5 trucks) vs larger fleets on the questions the project argues from
     if "trucks" in cols:
-        small = [r for r in valid if norm(r.get(cols["trucks"])) in ("1", "2-5")]
-        large = [r for r in valid if norm(r.get(cols["trucks"])) in ("6-10", "11 or more")]
+        sizes = [norm(option) for option in next(o for k, _, _, o in QUESTIONS if k == "trucks")]
+        small = [r for r in valid if norm(r.get(cols["trucks"])) in sizes[:2]]
+        large = [r for r in valid if norm(r.get(cols["trucks"])) in sizes[2:]]
         md += ["## Small (1–5 trucks) vs larger fleets", "",
                f"Small: {len(small)} respondents. Larger: {len(large)} respondents.", ""]
         for key in ("deadhead", "pay_max", "trust_email"):

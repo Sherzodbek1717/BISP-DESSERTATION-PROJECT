@@ -21,11 +21,11 @@ ROWS = [
 
 
 class ValidateEngineTests(TestCase):
-    def run_command(self, rows=ROWS, *args):
+    def run_command(self, rows=ROWS, *args, delimiter=",", encoding="utf-8"):
         folder = tempfile.mkdtemp()
         path = Path(folder) / "loads.csv"
-        with open(path, "w", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
+        with open(path, "w", newline="", encoding=encoding) as handle:
+            writer = csv.writer(handle, delimiter=delimiter)
             writer.writerow(HEADER)
             writer.writerows(rows)
         out, err = io.StringIO(), io.StringIO()
@@ -39,6 +39,10 @@ class ValidateEngineTests(TestCase):
         self.assertIn("row 4: Houston, TX -> Chicago, IL: dispatcher accept, engine reject", out)
         self.assertIn("dispatcher's reason: regular broker", out)
         self.assertIn("Skipped row 5: rate is not a number: 'abc'", err)
+        # With many regional settings Excel saves semicolons and decimal commas; the answer must be the same.
+        regional = [[value.replace("2500", "2500,00") for value in row] for row in ROWS]
+        again, _, _ = self.run_command(regional, delimiter=";")
+        self.assertEqual(again.splitlines()[1:], out.splitlines()[1:])  # the first line only repeats the settings
 
     def test_counts_loads_that_only_look_good_on_the_posted_rate(self):
         def load(rate, loaded, empty):
@@ -72,6 +76,8 @@ class ValidateEngineTests(TestCase):
     def test_no_usable_rows(self):
         with self.assertRaises(CommandError):
             self.run_command([ROWS[3]])
+        with self.assertRaisesMessage(CommandError, "CSV UTF-8"):  # Cyrillic text saved in an old Windows encoding
+            self.run_command([ROWS[0][:-1] + ["постоянный брокер"]], encoding="cp1251")
 
     def test_statistics(self):
         perfect = {"accept": {"accept": 5}, "negotiate": {"negotiate": 3}, "reject": {"reject": 2}}

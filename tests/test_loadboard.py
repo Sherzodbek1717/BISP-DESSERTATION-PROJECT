@@ -88,8 +88,8 @@ class SearchTests(TestCase):
     def setUp(self):
         self.broker = user(User.Role.BROKER, company="Broker Co")
         self.engine = CompanySettings.load().to_engine_settings()
-        self.near = post_load(self.broker, "Fort Worth, TX", "Atlanta, GA", rate="2400")   # ~35 mi from Dallas
-        self.far = post_load(self.broker, "Houston, TX", "Atlanta, GA", rate="2400")       # ~240 mi
+        self.near = post_load(self.broker, "Fort Worth, TX", "Atlanta, GA", rate="2400")   # 32 mi from Dallas
+        self.far = post_load(self.broker, "Houston, TX", "Atlanta, GA", rate="2400")       # 240 mi
         self.reefer = post_load(self.broker, "Dallas, TX", "Memphis, TN", equipment=Equipment.REEFER)
         self.no_rate = post_load(self.broker, "Dallas, TX", "Chicago, IL", rate=None)
 

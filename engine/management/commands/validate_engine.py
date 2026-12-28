@@ -14,10 +14,13 @@ and optionally:
 `dispatcher_decision` is accept, negotiate or reject (A / N / R also work). Dates may be written as
 2026-12-01, 01/12/2026 or with a time (2026-12-01 08:00). A date without a time is read as 08:00 for
 pickup and 17:00 for delivery. Rows that cannot be read are listed and skipped, never guessed.
+
+Excel separates the values with semicolons where the comma is the decimal sign; such files work too.
 """
 
 import csv
 import math
+import re
 from collections import Counter
 from datetime import datetime, time
 from decimal import Decimal, InvalidOperation
@@ -52,7 +55,8 @@ def parse_when(text, default_time):
 
 
 def number(row, key, kind=Decimal, required=True):
-    raw = (row.get(key) or "").replace("$", "").replace(",", "").strip()
+    raw = re.sub(r"[$\s]", "", row.get(key) or "")
+    raw = re.sub(r",(\d{1,2})$", r".\1", raw).replace(",", "")  # "5,5" is five and a half; "2,200" is two thousand
     if not raw:
         if required:
             raise ValueError(f"missing {key}")
@@ -103,9 +107,13 @@ class Command(BaseCommand):
         )
         try:
             with open(csv_path, newline="", encoding="utf-8-sig") as handle:
-                rows = list(csv.DictReader(handle))
+                separator = ";" if ";" in handle.readline() else ","
+                handle.seek(0)
+                rows = list(csv.DictReader(handle, delimiter=separator))
         except FileNotFoundError:
             raise CommandError(f"File not found: {csv_path}")
+        except UnicodeDecodeError:
+            raise CommandError("The file cannot be read. In Excel, save it as 'CSV UTF-8 (Comma delimited)'.")
         if not rows:
             raise CommandError("The CSV has no data rows.")
         rows = [{(k or "").strip().lower().replace(" ", "_"): (v or "") for k, v in row.items()} for row in rows]
