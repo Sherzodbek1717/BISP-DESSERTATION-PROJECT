@@ -22,7 +22,7 @@ Automated in `tests/test_requirements.py`.
 | TC-07 | FR7 Status board by stage | Open the board | Four columns Available, Dispatched, In transit, Delivered; the load in Available | Pass |
 | TC-08 | FR8 Manager dashboard | Manager opens dashboard (4 weeks) with one $2,500 load of 800 miles (20 empty) | 1 load, $2,500 gross, $900 profit, 2.5% empty miles, broker and lane listed, chart totals $2,500 | Pass |
 | TC-09 | FR9 Manager reports | Assign the load, then open this week's report | 1 load Dispatched; driver Ali K: 1 load, 800 miles; week total 800 miles | Pass |
-| TC-10 | FR10 Admin manages users | Admin changes a user's role to manager and deactivates them; a dispatcher opens Users | Role and active flag saved; dispatcher gets *403 No access* | Pass |
+| TC-10 | FR10 Admin manages users | Admin changes a user's role to manager and deactivates them; a dispatcher opens Users | Role and active flag saved; the admin's own menu stays on the page; dispatcher gets *403 No access* | Pass |
 
 ## 2. Decision engine: boundary values and equivalence classes
 

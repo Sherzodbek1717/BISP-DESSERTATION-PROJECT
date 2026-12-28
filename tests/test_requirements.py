@@ -147,6 +147,10 @@ class RequirementTests(TestCase):
         target = make_user(User.Role.DISPATCHER, "staff1")
         self.client.force_login(make_user(User.Role.ADMIN))
         self.assertContains(self.client.get(reverse("user_list")), "staff1")
+        # While staff1 is edited, the page still shows the administrator's own menu.
+        page = self.client.get(reverse("user_edit", args=[target.pk]))
+        self.assertEqual(page.context["user"].role, User.Role.ADMIN)
+        self.assertContains(page, "Engine Settings")
         self.client.post(reverse("user_edit", args=[target.pk]), {
             "first_name": "", "last_name": "", "email": "staff1@example.com", "company_name": "", "mc_number": "",
             "phone": "", "role": "manager", "is_active": "",

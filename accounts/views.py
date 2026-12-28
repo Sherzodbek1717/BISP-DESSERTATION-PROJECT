@@ -36,6 +36,7 @@ class UserUpdateView(AdminMixin, UpdateView):
     form_class = UserRoleForm
     template_name = "form.html"
     success_url = reverse_lazy("user_list")
+    context_object_name = "account"  # the default, "user", would replace the logged-in user in the menu
     extra_context = {"title": "Edit user"}
 
     def form_valid(self, form):
