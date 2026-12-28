@@ -20,7 +20,7 @@ Automated in `tests/test_requirements.py`.
 | TC-05 | FR5 Update load status | Dispatched load → In transit → Delivered | Load *Delivered*; driver and truck available again | Pass |
 | TC-06 | FR6 Load offer gives profit and recommendation | Offer $2,000, 450 loaded + 30 empty miles, 24 h window, press Evaluate | 480 total miles, $4.17 real rate/mile, $1,040 profit at $2.00/mi cost, **Accept** | Pass |
 | TC-07 | FR7 Status board by stage | Open the board | Four columns Available, Dispatched, In transit, Delivered; the load in Available | Pass |
-| TC-08 | FR8 Manager dashboard | Manager opens dashboard (4 weeks) with one $2,500 load of 800 miles (20 empty) | 1 load, $2,500 gross, $900 profit, 2.5% empty miles, broker and lane listed, chart totals $2,500 | Pass |
+| TC-08 | FR8 Manager dashboard | Manager opens dashboard (4 weeks) with one $2,500 load of 800 miles (20 empty); then another broker gets two loads at a lower rate | 1 load, $2,500 gross, $900 profit, 2.5% empty miles, broker and lane listed, chart totals $2,500; then the single load no longer leads the lists | Pass |
 | TC-09 | FR9 Manager reports | Assign the load, then open this week's report | 1 load Dispatched; driver Ali K: 1 load, 800 miles; week total 800 miles | Pass |
 | TC-10 | FR10 Admin manages users | Admin changes a user's role to manager and deactivates them; a dispatcher opens Users | Role and active flag saved; the admin's own menu stays on the page; dispatcher gets *403 No access* | Pass |
 

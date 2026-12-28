@@ -130,6 +130,18 @@ class RequirementTests(TestCase):
         self.assertEqual(response.context["lanes"][0]["origin_state"], "TX")
         self.assertEqual(sum(response.context["chart"]["revenue"]), 2500.0)
 
+        # One lucky load ($3.13 a mile) must not lead a list that has brokers and lanes with more loads.
+        steady = Broker.objects.create(name="Steady Freight")
+        for minute in (0, 1):
+            pickup = self.load.pickup_at + timedelta(minutes=minute)
+            Load.objects.create(
+                broker=steady, origin_city="Chicago", origin_state="IL", destination_city="Dallas", destination_state="TX",
+                pickup_at=pickup, delivery_at=pickup + timedelta(days=2), rate=Decimal("2000"), loaded_miles=930, deadhead_miles=70,
+            )
+        response = self.client.get(reverse("dashboard"), {"weeks": 4})
+        self.assertEqual([b["broker__name"] for b in response.context["brokers"]], ["Steady Freight"])
+        self.assertEqual([lane["origin_state"] for lane in response.context["lanes"]], ["IL"])
+
     def test_fr9_manager_reports_by_status_and_driver(self):
         driver = Driver.objects.create(first_name="Ali", last_name="K", phone="1")
         truck = Truck.objects.create(unit_number="101", truck_type="dry_van")

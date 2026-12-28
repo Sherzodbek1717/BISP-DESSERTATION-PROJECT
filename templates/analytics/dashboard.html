@@ -21,14 +21,14 @@
 </div></div>
 <div class="row g-4">
   <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
-    <h2 class="h5">Best lanes <span class="small text-body-secondary fw-normal">(2+ loads)</span></h2>
+    <h2 class="h5">Best lanes{% if lanes.0.count > 1 %} <span class="small text-body-secondary fw-normal">(2+ loads)</span>{% endif %}</h2>
     <table class="table table-sm mb-0"><thead><tr><th>Lane</th><th class="text-end">Loads</th><th class="text-end">Real $/mi</th><th class="text-end">Est. profit</th></tr></thead><tbody>
     {% for l in lanes %}<tr><td>{{ l.origin_state }} → {{ l.destination_state }}</td><td class="text-end">{{ l.count }}</td><td class="text-end">${{ l.rate_per_mile }}</td><td class="text-end">{{ l.profit|usd }}</td></tr>
     {% empty %}<tr><td colspan="4" class="text-body-secondary">No loads in this period.</td></tr>{% endfor %}
     </tbody></table>
   </div></div></div>
   <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
-    <h2 class="h5">Best brokers</h2>
+    <h2 class="h5">Best brokers{% if brokers.0.count > 1 %} <span class="small text-body-secondary fw-normal">(2+ loads)</span>{% endif %}</h2>
     <table class="table table-sm mb-0"><thead><tr><th>Broker</th><th class="text-end">Loads</th><th class="text-end">Real $/mi</th><th class="text-end">Gross</th></tr></thead><tbody>
     {% for b in brokers %}<tr><td>{{ b.broker__name }}</td><td class="text-end">{{ b.count }}</td><td class="text-end">${{ b.rate_per_mile }}</td><td class="text-end">${{ b.revenue|floatformat:0|intcomma }}</td></tr>
     {% empty %}<tr><td colspan="4" class="text-body-secondary">No loads in this period.</td></tr>{% endfor %}

@@ -50,27 +50,21 @@ def summary(loads, cost_per_mile):
     }
 
 
-def best_lanes(loads, cost_per_mile, limit=5, min_loads=2):
-    """Lanes ranked by real rate per mile. One-off lanes are skipped when repeat lanes exist."""
-    rows = list(
-        loads.values("origin_state", "destination_state")
-        .annotate(count=Count("id"), revenue=Sum("rate"), miles=_miles())
-    )
-    rows = _with_rates(rows, cost_per_mile)
-    repeated = [r for r in rows if r["count"] >= min_loads]
-    rows = repeated or rows
+def _best(groups, cost_per_mile, limit, min_loads=2):
+    """Ranked by real rate per mile. One lucky load must not win: groups with a single load
+    are left out while others have more."""
+    rows = _with_rates(list(groups.annotate(count=Count("id"), revenue=Sum("rate"), miles=_miles())), cost_per_mile)
+    rows = [r for r in rows if r["count"] >= min_loads] or rows
     rows.sort(key=lambda r: (r["rate_per_mile"], r["count"]), reverse=True)
     return rows[:limit]
+
+
+def best_lanes(loads, cost_per_mile, limit=5):
+    return _best(loads.values("origin_state", "destination_state"), cost_per_mile, limit)
 
 
 def best_brokers(loads, cost_per_mile, limit=5):
-    rows = list(
-        loads.values("broker__id", "broker__name")
-        .annotate(count=Count("id"), revenue=Sum("rate"), miles=_miles())
-    )
-    rows = _with_rates(rows, cost_per_mile)
-    rows.sort(key=lambda r: (r["rate_per_mile"], r["count"]), reverse=True)
-    return rows[:limit]
+    return _best(loads.values("broker__id", "broker__name"), cost_per_mile, limit)
 
 
 def weekly(loads, cost_per_mile):
