@@ -136,7 +136,8 @@ def _fill(template, posting, dh_o, target, user):
     ref = f" (ref {posting.reference})" if posting.reference else ""
     values = {
         "lane": f"{posting.origin_label} to {posting.destination_label}", "pickup": f"{posting.pickup_date:%a %b %d}",
-        "equipment": posting.get_equipment_display().lower(), "dh_o": dh_o, "target": f"${target:,.0f}",
+        "equipment": posting.get_equipment_display().lower(), "dh_o": dh_o,
+        "target": f"${ai.rate_to_ask(posting, target):,.0f}",
         "ref": ref, "truck": ai.truck_location(posting, dh_o), "rate": f"${posting.rate:,.0f}" if posting.rate else "open", "broker": posting.company_name,
         "signature": ai.signature(ai.load_facts(posting, user)),
     }

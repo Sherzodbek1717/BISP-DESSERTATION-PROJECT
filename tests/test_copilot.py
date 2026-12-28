@@ -51,11 +51,21 @@ class TemplateTests(Base):
         self.assertIn("Dallas, TX → Atlanta, GA", draft.subject)
         for text in ("40 miles", "$2,600", "RC77", "MC# 123456", "Sean Driver"):
             self.assertIn(text, draft.body)
+        # The posted $2,500 is already above a target of $2,400: never ask the broker for less.
+        body = ai.template_email(self.posting, self.dispatcher, dh_o=40, target_rate=Decimal("2400")).body
+        self.assertIn("The posted rate of $2,500 all-in works for us.", body)
+        self.assertNotIn("$2,400", body)
+        facts = ai.load_facts(self.posting, self.dispatcher, 40, Decimal("2400"))
+        self.assertEqual(facts["dispatcher_target_rate"], "$2,500")  # what the AI is told to ask for
 
     def test_call_script_has_walk_away(self):
         script = ai.template_call_script(self.posting, self.dispatcher, 40, Decimal("2600"), Decimal("2050"))
         self.assertIn("MC 123456", script.opening)
         self.assertTrue(any("$2,050" in line for line in script.negotiation))
+        self.assertIn("Ask for $2,600", script.negotiation[0])
+        tips = ai.template_call_script(self.posting, self.dispatcher, 40, Decimal("2400"), Decimal("2050")).negotiation
+        self.assertIn("The posted $2,500 already meets your target", tips[0])
+        self.assertFalse(any("$2,400" in line for line in tips))
 
 
 def fake_response(stop_reason="end_turn", text='{"subject": "S", "body": "B"}'):
@@ -139,6 +149,7 @@ class EmailTests(Base):
         self.client.post(reverse("bulk_email"), {**data, "action": "send"})
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("40 miles from the pickup", mail.outbox[0].body)
+        self.assertIn("Could you do $2,500 all-in?", mail.outbox[0].body)  # the posted rate, which is above the target
 
     def test_bulk_email_rejects_unknown_placeholder(self):
         response = self.client.post(reverse("bulk_email"), {

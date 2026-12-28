@@ -90,6 +90,11 @@ def ai_available():
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
+def rate_to_ask(posting, target_rate):
+    """The rate to ask the broker for: the target, but never less than the broker already offers."""
+    return max(target_rate, posting.rate) if target_rate and posting.rate else target_rate
+
+
 def load_facts(posting, user, dh_o=None, target_rate=None):
     """Plain facts about the load and the carrier, shared by every prompt and template."""
     facts = {
@@ -108,7 +113,7 @@ def load_facts(posting, user, dh_o=None, target_rate=None):
         "phone": user.phone or None,
         "email": user.email or None,
         "truck_distance_from_pickup_miles": dh_o,
-        "dispatcher_target_rate": f"${target_rate:,.0f}" if target_rate else None,
+        "dispatcher_target_rate": f"${rate_to_ask(posting, target_rate):,.0f}" if target_rate else None,
     }
     return {k: v for k, v in facts.items() if v not in (None, "")}
 
@@ -142,7 +147,9 @@ def template_email(posting, user, dh_o=None, target_rate=None):
     ]
     if dh_o is not None:
         lines.append(truck_location(posting, dh_o))
-    if f.get("posted_rate") and target_rate:
+    if posting.rate and target_rate and posting.rate >= target_rate:
+        lines.append(f"The posted rate of {f['posted_rate']} all-in works for us.")
+    elif posting.rate and target_rate:
         lines.append(f"Could you do {f['dispatcher_target_rate']} all-in? Posted rate shows {f['posted_rate']}.")
     elif target_rate:
         lines.append(f"What is your best rate? We can do it for {f['dispatcher_target_rate']} all-in.")
@@ -158,8 +165,10 @@ def template_call_script(posting, user, dh_o=None, target_rate=None, walk_away=N
     mc = f", MC {f['mc_number']}" if f.get("mc_number") else ""
     ref = f", reference {f['reference']}" if f.get("reference") else ""
     negotiation = []
-    if target_rate:
-        negotiation.append(f"Ask for ${target_rate:,.0f} all-in first.")
+    if posting.rate and target_rate and posting.rate >= target_rate:
+        negotiation.append(f"The posted {f['posted_rate']} already meets your target, so confirm it as the all-in rate.")
+    elif target_rate:
+        negotiation.append(f"Ask for {f['dispatcher_target_rate']} all-in first.")
     if walk_away:
         negotiation.append(f"Do not go below ${walk_away:,.0f} – that is break-even including deadhead.")
     if dh_o:

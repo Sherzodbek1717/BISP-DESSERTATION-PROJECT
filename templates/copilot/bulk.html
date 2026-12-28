@@ -9,7 +9,7 @@
       <div class="card shadow-sm"><div class="card-body">
         <label class="form-label fw-semibold" for="template">Message template</label>
         <textarea class="form-control font-monospace small" id="template" name="template" rows="12">{{ template }}</textarea>
-        <div class="form-text">Placeholders: <code>{lane}</code> <code>{pickup}</code> <code>{equipment}</code> <code>{truck}</code> <code>{dh_o}</code> <code>{target}</code> <code>{rate}</code> <code>{ref}</code> <code>{broker}</code> <code>{signature}</code>. Each email gets its own load details and your target rate.</div>
+        <div class="form-text">Placeholders: <code>{lane}</code> <code>{pickup}</code> <code>{equipment}</code> <code>{truck}</code> <code>{dh_o}</code> <code>{target}</code> <code>{rate}</code> <code>{ref}</code> <code>{broker}</code> <code>{signature}</code>. Each email gets its own load details and your target rate, or the posted rate if it is higher.</div>
         <div class="d-flex gap-2 mt-3">
           <button name="action" value="preview" class="btn btn-light border"><i class="bi bi-eye"></i> Update preview</button>
           <button name="action" value="send" class="btn btn-search" {% if not with_email %}disabled{% endif %}><i class="bi bi-send"></i> Send {{ with_email }} email{{ with_email|pluralize }}</button>

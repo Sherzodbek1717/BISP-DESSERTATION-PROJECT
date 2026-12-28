@@ -213,7 +213,7 @@ their paid partner APIs, which the PID puts out of scope.
 
 **Email brokers (like Neblo).** In a load's details press **Email broker**: the email is pre-written with
 the lane, pickup, your truck's distance and your target rate, plus your signature with MC number
-(set it in **My profile**, bottom-left). **Write with AI** lets Sean AI rewrite it, optionally with a note
+(set it in **My profile**, bottom-left). If the posted rate is already above your target, the email accepts it. **Write with AI** lets Sean AI rewrite it, optionally with a note
 ("can pick up early"). To email many brokers at once, tick loads in the results and press
 **Email selected brokers**: one template, personalised per load. Every email is saved in **Mailbox**.
 

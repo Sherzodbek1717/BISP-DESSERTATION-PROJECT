@@ -60,10 +60,10 @@ Automated in `tests/test_loadboard.py` and `tests/test_copilot.py`.
 | TC-27 | Hidden loads | Past pickup date; already booked | Not shown | Pass |
 | TC-28 | Book load | Book at $2,600 with 12 mi DH-O | Load created in TMS with that rate and deadhead; posting marked booked; second booking refused | Pass |
 | TC-29 | Lane rate accuracy | Two Dallas→Atlanta loads | Average $/mi exact (catches a real SQLite integer-division bug found during testing) | Pass |
-| TC-30 | Email broker | Send from a load | Email delivered, reply-to set to dispatcher, saved in Mailbox | Pass |
-| TC-31 | Bulk email | 2 loads, one without email | 1 email sent, other marked "phone only" | Pass |
+| TC-30 | Email broker | Send from a load; a load that already pays more than the target | Email delivered, reply-to set to dispatcher, saved in Mailbox; the text asks for the target, and never for less than the posted rate | Pass |
+| TC-31 | Bulk email | 2 loads, one without email | 1 email sent, other marked "phone only"; the email asks for the target or the posted rate, whichever is higher | Pass |
 | TC-32 | AI request | Fake Claude client | The configured model, structured JSON output, fallback enabled; refusal, bad JSON or network error → template used | Pass |
-| TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; call saved; $2,700 pre-filled for booking | Pass |
+| TC-33 | Call Assistant | Open, log "Got a rate $2,700" | Target and walk-away shown; the script never asks for less than the posted rate; call saved; $2,700 pre-filled for booking | Pass |
 | TC-34 | Broker directory stats | Filter by state TX | Correct load count and average (no double counting) | Pass |
 | TC-59 | Email that cannot be sent | Mail server does not answer | Email kept as *failed* with the reason; the user is told; no server error | Pass |
 | TC-60 | Default cost per mile | Open the search page and the settings page; then save another cost | Both pages say that the cost is only the default, until another one is saved | Pass |
