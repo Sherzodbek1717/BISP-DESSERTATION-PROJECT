@@ -117,7 +117,7 @@ These need a person and a browser; record the date and outcome when you do them.
 | ID | Check | How |
 |---|---|---|
 | M-01 | Works on a phone | Open the site on a phone (or Chrome DevTools at 390 px): sidebar becomes a menu, tables scroll |
-| M-02 | Telegram bot end to end | Create a link code, link your phone, dispatch a load, tap In transit and Delivered, send a POD photo |
+| M-02 | Telegram bot end to end | Start with `start-telegram-bot.bat`, create a link code, link your phone, dispatch a load, tap In transit and Delivered, send a POD photo |
 | M-03 | Real email | Configure Gmail (README), send one email to yourself from a load |
 | M-04 | AI writing | Set `ANTHROPIC_API_KEY`, press Write with AI on an email and a call script |
 | M-05 | Other browsers | Open the main pages in Edge, Firefox, and Safari (the automatic checks use Chromium only) |

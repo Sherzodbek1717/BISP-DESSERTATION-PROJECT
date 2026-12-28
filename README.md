@@ -35,7 +35,7 @@ Telegram bot for drivers), and managers get an **analytics dashboard**.
 | `setup.bat` | Creates the environment, installs packages, prepares the database, adds demo data (only the first time; your data is kept on later runs) |
 | `start.bat` | Starts the website and opens the browser |
 | `refresh-loads.bat` | Replaces the demo load board with fresh loads dated from today (do this before a demo) |
-| `start-telegram-bot.bat` | Asks for your bot token and username, then runs the driver bot |
+| `start-telegram-bot.bat` | Asks for your bot token and username, then starts the website and the driver bot together. Use it in place of `start.bat` |
 
 If Windows shows "Windows protected your PC", click **More info → Run anyway** (the files are plain text
 scripts you can open in Notepad to check).
@@ -298,7 +298,8 @@ Drivers use Telegram instead of logging in to the web app. They can:
 ### Set it up
 
 1. In Telegram, open **@BotFather**, send `/newbot`, and follow the steps. Copy the **token** and the bot's **username**.
-2. Set them as environment variables, in the same terminal where you run the commands.
+   On Windows, now close the website window, double-click **`start-telegram-bot.bat`**, paste both, and go on with step 4.
+2. Or set them as environment variables, in the same terminal where you run the commands.
 
    Windows (Command Prompt):
    ```bat
